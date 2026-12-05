@@ -134,8 +134,8 @@
             <button 
               @click="saveSemesterGPA"
               class="px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-300 transform hover:scale-105 hover:shadow-lg flex items-center gap-2"
-              :disabled="isGpaZero"
-              :class="{ 'opacity-50 cursor-not-allowed': isGpaZero }"
+              :disabled="!hasSelectedGrades"
+              :class="{ 'opacity-50 cursor-not-allowed': !hasSelectedGrades }"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -196,18 +196,15 @@ watch(selectedSemester, (newValue) => {
   }, 300)
 })
 
-// Computed property for formatted GPA
-const displayGPA = computed(() => {
-  if (store.calculateSemesterGPA === 0) {
-    // Check if any grades are actually selected
-    const hasSelectedGrades = store.semesterCourses.some(course => course.grade !== '')
-    return hasSelectedGrades ? '0.00' : 'N/A'
-  }
-  return store.calculateSemesterGPA.toFixed(2)
+// Whether at least one course of the semester has a grade
+const hasSelectedGrades = computed(() => {
+  return store.semesterCourses.some(course => course.grade !== '')
 })
 
-const isGpaZero = computed(() => {
-  return store.calculateSemesterGPA === 0
+// Computed property for formatted GPA
+const displayGPA = computed(() => {
+  if (!hasSelectedGrades.value) return 'N/A'
+  return store.calculateSemesterGPA.toFixed(2)
 })
 
 // Update grade in store
@@ -217,7 +214,8 @@ const updateGrade = (courseCode: string, grade: string) => {
 
 // Save semester GPA to overall CGPA
 const saveSemesterGPA = () => {
-  if (selectedSemester.value && !isGpaZero.value) {
+  // A GPA of 0.00 (e.g. all F) is a real result and can be saved too
+  if (selectedSemester.value && hasSelectedGrades.value) {
     store.setSemesterGPA(selectedSemester.value, store.calculateSemesterGPA)
     
     // Show toast notification

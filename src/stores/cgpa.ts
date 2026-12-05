@@ -113,12 +113,17 @@ export const useCGPAStore = defineStore('cgpa', () => {
     return semesterCredits.value[selectedSemester.value.toString()] || 0
   })
 
+  // A semester counts as completed when it has a GPA, including 0.00
+  const hasSemesterGPA = (sem: number) => {
+    return semesterGPAs.value[sem] !== undefined && semesterGPAs.value[sem] !== null
+  }
+
   const calculateCGPA = computed(() => {
     let totalPoints = 0
     let totalCreditsCount = 0
     
     semesters.value.forEach((sem: number) => {
-      if (semesterGPAs.value[sem]) {
+      if (hasSemesterGPA(sem)) {
         const semCredits = semesterCredits.value[sem.toString()]
         totalPoints += semesterGPAs.value[sem] * semCredits
         totalCreditsCount += semCredits
@@ -388,7 +393,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     
     // Calculate completed credits and earned grade points
     semesters.value.forEach((sem: number) => {
-      if (semesterGPAs.value[sem]) {
+      if (hasSemesterGPA(sem)) {
         const credits = getSemesterCredits(sem)
         completedCredits += credits
         earnedPoints += semesterGPAs.value[sem] * credits
@@ -454,7 +459,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
   // Get semester performance trend
   const getSemesterTrend = computed(() => {
     return semesters.value
-      .filter((sem: number) => semesterGPAs.value[sem])
+      .filter((sem: number) => hasSemesterGPA(sem))
       .map((sem: number) => ({
         semester: sem,
         gpa: semesterGPAs.value[sem],
@@ -464,7 +469,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
 
   // Calculate GPA statistics
   const getGPAStats = computed(() => {
-    const completedSemesters = semesters.value.filter((sem: number) => semesterGPAs.value[sem])
+    const completedSemesters = semesters.value.filter((sem: number) => hasSemesterGPA(sem))
     
     if (completedSemesters.length === 0) {
       return {
@@ -541,6 +546,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     loadData,
     syncPendingData,
     getSemesterCredits,
+    hasSemesterGPA,
     getClassification,
     calculateRequiredGPA,
     getGradeDistribution,

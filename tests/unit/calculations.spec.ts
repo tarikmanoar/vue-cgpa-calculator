@@ -171,3 +171,40 @@ describe('statistics', () => {
     ])
   })
 })
+
+describe('a semester GPA of 0.00 counts as completed (not as missing)', () => {
+  it('is included in the CGPA with its credits', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 4.0) // 82
+    await store.setSemesterGPA(2, 0)   //  0 x 23.5
+    await store.setSemesterGPA(3, 3.0) // 63
+    // (82 + 0 + 63) / (20.5 + 23.5 + 21) = 145 / 65 = 2.2308; ignoring the 0.00 gives 3.494
+    expect(store.calculateCGPA).toBeCloseTo(145 / 65, 10)
+    expect(store.hasSemesterGPA(2)).toBe(true)
+    expect(store.hasSemesterGPA(4)).toBe(false)
+  })
+
+  it('counts its credits as completed in calculateRequiredGPA', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 0)
+    const result = store.calculateRequiredGPA(2.0)
+    // (2.0 x 162 - 0) / (162 - 20.5) = 2.2898 -> 2.29; ignoring the 0.00 gives 2.00
+    expect(result).toMatchObject({ requiredGPA: '2.29', completedCredits: 20.5, remainingCredits: 141.5 })
+  })
+
+  it('shows up in the semester trend and GPA statistics', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 3.2)
+    await store.setSemesterGPA(2, 0)
+    expect(store.getSemesterTrend.map(t => t.semester)).toEqual([1, 2])
+    expect(store.getGPAStats).toMatchObject({
+      lowest: '0.00', highest: '3.20', average: '1.60', trend: 'Declining', completedSemesters: 2,
+    })
+  })
+
+  it('makes "all semesters complete" reachable when one of them is 0.00', async () => {
+    const store = freshStore()
+    for (const sem of store.semesters) await store.setSemesterGPA(sem, sem === 8 ? 0 : 3.5)
+    expect(store.calculateRequiredGPA(3.0).message).toBe('All semesters completed')
+  })
+})

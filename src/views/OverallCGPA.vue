@@ -48,7 +48,7 @@
                     />
                   </div>
                   <span 
-                    v-if="semesterInputs[sem]"
+                    v-if="hasGPAInput(sem)"
                     class="py-1 px-2.5 rounded-full text-xs font-medium transition-all duration-300"
                     :class="getGpaLabelClass(semesterInputs[sem])"
                   >
@@ -67,7 +67,7 @@
                 
                 <!-- Reset button -->
                 <button 
-                  v-if="semesterInputs[sem]"
+                  v-if="hasGPAInput(sem)"
                   @click="resetSemesterGPA(sem)"
                   class="text-xs text-red-500 hover:text-red-700 focus:outline-none focus:text-red-600 transition-colors duration-200 flex items-center gap-1"
                   aria-label="Reset GPA for semester"
@@ -192,28 +192,39 @@ const toastMessage = ref('')
 // Create reactive object for semester inputs
 const semesterInputs = reactive<{[key: number]: number | null}>({})
 
-// Initialize semesterInputs with stored GPAs
+// Initialize semesterInputs with stored GPAs (0.00 is a real GPA, not "empty")
 onMounted(() => {
   store.semesters.forEach(sem => {
-    semesterInputs[sem] = store.semesterGPAs[sem] || null
+    semesterInputs[sem] = store.semesterGPAs[sem] ?? null
   })
 })
 
+// Whether a semester box holds a GPA. An emptied box holds '' (v-model.number keeps
+// unparsable input as a string), so check for a number rather than truthiness.
+const hasGPAInput = (semester: number) => typeof semesterInputs[semester] === 'number'
+
 // Update semester GPA in store
 const updateSemesterGPA = (semester: number) => {
-  if (semesterInputs[semester] !== null) {
-    // Validate input (between 0 and 4)
-    let value = semesterInputs[semester]!
-    
-    if (value < 0) value = 0
-    if (value > 4) value = 4
-    
-    // Update the validated value
-    semesterInputs[semester] = Number(value.toFixed(2))
-    
-    // Save to store
-    store.setSemesterGPA(semester, semesterInputs[semester]!)
+  if (!hasGPAInput(semester) || Number.isNaN(semesterInputs[semester])) {
+    // The box was emptied: clear the GPA instead of saving a non-number
+    semesterInputs[semester] = null
+    if (store.hasSemesterGPA(semester)) {
+      store.removeSemesterGPA(semester)
+    }
+    return
   }
+
+  // Validate input (between 0 and 4)
+  let value = semesterInputs[semester]!
+
+  if (value < 0) value = 0
+  if (value > 4) value = 4
+
+  // Update the validated value
+  semesterInputs[semester] = Number(value.toFixed(2))
+
+  // Save to store
+  store.setSemesterGPA(semester, semesterInputs[semester]!)
 }
 
 // Reset a semester GPA
@@ -233,7 +244,7 @@ const resetSemesterGPA = (semester: number) => {
 const completedCredits = computed(() => {
   let total = 0
   store.semesters.forEach(sem => {
-    if (store.semesterGPAs[sem]) {
+    if (store.hasSemesterGPA(sem)) {
       total += store.getSemesterCredits(sem)
     }
   })
