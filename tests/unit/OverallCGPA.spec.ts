@@ -33,6 +33,20 @@ describe('OverallCGPA view', () => {
   })
 })
 
+describe('OverallCGPA grade badges', () => {
+  it('label semester GPAs and the CGPA with the letter of the grading scale', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 3.5)
+    await store.setSemesterGPA(2, 3.29)
+    wrapper = await mountView(OverallCGPA)
+
+    const badges = wrapper.findAll('span').filter(s => /^(A\+|A|A-|B\+|B|B-|C\+|C|D|F)$/.test(s.text().trim()))
+    // Semester 1: 3.50 is A-; semester 2: 3.29 is B+;
+    // CGPA = (3.5 x 20.5 + 3.29 x 23.5) / 44 = 3.39, also B+
+    expect(badges.map(b => b.text().trim())).toEqual(['A-', 'B+', 'B+'])
+  })
+})
+
 describe('OverallCGPA view with a 0.00 semester', () => {
   it('shows the stored 0.00 with its grade badge and Reset button, and counts its credits', async () => {
     const store = freshStore()
@@ -120,11 +134,11 @@ describe('OverallCGPA view: Copy Summary', () => {
     wrapper = await mountView(OverallCGPA)
 
     const text = await copySummary(wrapper)
-    // (4 x 20.5 + 3 x 23.5 + 0 x 21) / 65 = 2.346 -> 2.35; 65 / 162 = 40%
+    // (4 x 20.5 + 3 x 23.5 + 0 x 21) / 65 = 2.346 -> 2.35 (C, since C = 2.25 and C+ = 2.50); 65 / 162 = 40%
     expect(text).toBe([
       'FCUB Computer Science & Engineering Program CGPA Summary',
       '',
-      'Overall CGPA: 2.35 (C+)',
+      'Overall CGPA: 2.35 (C)',
       'Completed Credits: 65 / 162 (40% complete)',
       '',
       'Semester GPAs:',

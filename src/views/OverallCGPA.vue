@@ -190,6 +190,7 @@
 <script setup lang="ts">
 import { ref, computed, reactive, watch } from 'vue'
 import { useCGPAStore } from '@/stores/cgpa'
+import { letterForGPA } from '@/data/grades'
 
 const store = useCGPAStore()
 const showToast = ref(false)
@@ -270,19 +271,7 @@ const displayCGPA = computed(() => {
 })
 
 // Get GPA classification label
-const getGpaLabel = (gpa: number | null) => {
-  if (gpa === null) return 'N/A'
-  if (gpa >= 3.80) return 'A+'
-  if (gpa >= 3.50) return 'A'
-  if (gpa >= 3.25) return 'A-'
-  if (gpa >= 3.00) return 'B+'
-  if (gpa >= 2.75) return 'B'
-  if (gpa >= 2.50) return 'B-'
-  if (gpa >= 2.25) return 'C+'
-  if (gpa >= 2.00) return 'C'
-  if (gpa > 0) return 'D'
-  return 'F'
-}
+const getGpaLabel = (gpa: number | null) => (gpa === null ? 'N/A' : letterForGPA(gpa))
 
 // Get GPA classification label CSS class
 const getGpaLabelClass = (gpa: number | null) => {

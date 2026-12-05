@@ -20,22 +20,6 @@ export function formatGPA(gpa: number): string {
 }
 
 /**
- * Gets classification label based on GPA value
- */
-export function getGPAClassification(gpa: number): string {
-  if (gpa >= 3.80) return 'A+ (Outstanding)'
-  if (gpa >= 3.50) return 'A (Excellent)'
-  if (gpa >= 3.25) return 'A- (Very Good)'
-  if (gpa >= 3.00) return 'B+ (Good)'
-  if (gpa >= 2.75) return 'B (Satisfactory)'
-  if (gpa >= 2.50) return 'B- (Above Average)'
-  if (gpa >= 2.25) return 'C+ (Average)'
-  if (gpa >= 2.00) return 'C (Below Average)'
-  if (gpa > 0) return 'D (Pass)'
-  return 'F (Fail)'
-}
-
-/**
  * Debounce function to limit how often a function can be called
  */
 export function debounce<T extends (...args: any[]) => any>(
