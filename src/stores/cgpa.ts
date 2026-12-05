@@ -7,7 +7,6 @@ import { openDB } from 'idb'
 // Import department data
 import { departments, departmentList, type Department, type DepartmentId } from '@/data/departments'
 import { GRADES } from '@/data/grades'
-import { parseBackup } from '@/lib/backup'
 
 interface SemesterGPAs {
   [key: number]: number
@@ -304,6 +303,8 @@ export const useCGPAStore = defineStore('cgpa', () => {
   // Import data from JSON. Accepts this app's export and the "version 2" shape of
   // demo-data/*.json (see src/lib/backup.ts); invalid files change nothing.
   const importData = async (jsonData: string) => {
+    // Loaded on first import, so zod is not in the main bundle
+    const { parseBackup } = await import('@/lib/backup')
     const parsed = parseBackup(jsonData, activeDepartmentId.value)
     if (!parsed.success) {
       return { success: false, message: parsed.message }
