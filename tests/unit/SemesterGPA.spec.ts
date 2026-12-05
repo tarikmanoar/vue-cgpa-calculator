@@ -1,7 +1,7 @@
-import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SemesterGPA from '@/views/SemesterGPA.vue'
-import { mountView } from './helpers/mount'
+import { mountView, settle } from './helpers/mount'
 import { freshStore } from './helpers/store'
 
 let wrapper: VueWrapper | undefined
@@ -17,7 +17,7 @@ async function openSemester(w: VueWrapper, semester: number) {
   await w.find('#semester-select').setValue(String(semester))
   await vi.advanceTimersByTimeAsync(400) // the view waits 300 ms before showing the courses
   vi.useRealTimers()
-  await flushPromises()
+  await settle()
 }
 
 function saveButton(w: VueWrapper) {
@@ -40,13 +40,13 @@ describe('SemesterGPA view', () => {
     for (const course of store.semesterCourses) {
       await wrapper.find(`#grade-${course.code}`).setValue('F')
     }
-    await flushPromises()
+    await settle()
 
     expect(wrapper.find('p.text-4xl').text()).toBe('0.00')
     const button = saveButton(wrapper)!
     expect(button.attributes('disabled')).toBeUndefined()
     await button.trigger('click')
-    await flushPromises()
+    await settle()
     expect(store.semesterGPAs).toEqual({ 1: 0 })
   })
 
@@ -56,11 +56,11 @@ describe('SemesterGPA view', () => {
     await openSemester(wrapper, 1)
     await wrapper.find('#grade-CSE-111').setValue('A+') // 4.00 x 3.0
     await wrapper.find('#grade-EEE-112').setValue('B')  // 3.00 x 1.5
-    await flushPromises()
+    await settle()
 
     expect(wrapper.find('p.text-4xl').text()).toBe('3.67') // 16.5 / 4.5
     await saveButton(wrapper)!.trigger('click')
-    await flushPromises()
+    await settle()
     expect(store.semesterGPAs[1]).toBeCloseTo(16.5 / 4.5, 10)
   })
 })

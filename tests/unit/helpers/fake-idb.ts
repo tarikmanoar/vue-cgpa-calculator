@@ -29,6 +29,12 @@ export class FakeIDB {
   writes = 0
   /** When set, every write rejects with this error (simulates a broken/blocked database). */
   failWrites: Error | null = null
+  private pending = new Set<Promise<unknown>>()
+
+  /** Resolves once every write requested so far has completed (or failed). */
+  async settled() {
+    while (this.pending.size > 0) await Promise.allSettled([...this.pending])
+  }
 
   private db = {
     objectStoreNames: {
@@ -49,7 +55,10 @@ export class FakeIDB {
           if (!allowed.has(name)) throw new Error(`NotFoundError: ${name} is not in this transaction`)
           return this.handle(name)
         },
-        done: Promise.resolve(),
+        // Settles after the writes requested so far (timers run in order)
+        get done() {
+          return new Promise<void>(resolve => setTimeout(resolve, 0))
+        },
       }
     },
   }
@@ -82,9 +91,22 @@ export class FakeIDB {
   private handle(name: string): FakeStoreHandle {
     const write = <T>(fn: (store: FakeObjectStore) => T): Promise<T> => {
       this.writes++
-      if (this.failWrites) return Promise.reject(this.failWrites)
-      // Apply synchronously so that request order is preserved, as in a real transaction
-      return Promise.resolve(fn(this.requireStore(name)))
+      // Like IndexedDB, a write completes later (here: on a later macrotask, in request
+      // order), so code that does not wait for its writes is caught by the tests.
+      const request = new Promise<T>((resolve, reject) => {
+        setTimeout(() => {
+          if (this.failWrites) return reject(this.failWrites)
+          try {
+            resolve(fn(this.requireStore(name)))
+          } catch (error) {
+            reject(error)
+          }
+        }, 0)
+      })
+      this.pending.add(request)
+      const forget = () => { this.pending.delete(request) }
+      request.then(forget, forget)
+      return request
     }
     return {
       get: async key => {
@@ -92,12 +114,15 @@ export class FakeIDB {
         return v === undefined ? undefined : structuredClone(v)
       },
       getAll: async () => [...this.requireStore(name).records.values()].map(v => structuredClone(v)),
-      // structuredClone throws on Vue proxies, just like IndexedDB's DataCloneError
-      put: value => write(store => {
-        const key = value[store.keyPath] as IDBValidKey
-        store.records.set(key, structuredClone(value))
-        return key
-      }),
+      put: value => {
+        // Cloned right away: throws on Vue proxies, just like IndexedDB's DataCloneError
+        const copy = structuredClone(value)
+        return write(store => {
+          const key = copy[store.keyPath] as IDBValidKey
+          store.records.set(key, copy)
+          return key
+        })
+      },
       delete: key => write(store => { store.records.delete(key) }),
       clear: () => write(store => { store.records.clear() }),
     }

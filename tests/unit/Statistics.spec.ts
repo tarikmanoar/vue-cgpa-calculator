@@ -1,7 +1,7 @@
-import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import Statistics from '@/views/Statistics.vue'
-import { mountView } from './helpers/mount'
+import { mountView, settle } from './helpers/mount'
 import { freshStore } from './helpers/store'
 
 let wrapper: VueWrapper | undefined
@@ -14,7 +14,7 @@ async function calculate(w: VueWrapper, target: string) {
   await w.find('#target-cgpa').setValue(target)
   const button = w.findAll('button').find(b => b.text().includes('Calculate Required GPA'))!
   await button.trigger('click')
-  await flushPromises()
+  await settle()
 }
 
 describe('Statistics view: required GPA calculator', () => {

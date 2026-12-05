@@ -1,7 +1,7 @@
-import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import DepartmentOnboarding from '@/components/DepartmentOnboarding.vue'
-import { mountView } from './helpers/mount'
+import { mountView, settle } from './helpers/mount'
 import { freshStore } from './helpers/store'
 
 let wrapper: VueWrapper | undefined
@@ -17,7 +17,7 @@ describe('DepartmentOnboarding', () => {
     const store = freshStore()
     wrapper = await mountView(DepartmentOnboarding)
     await store.loadData()
-    await flushPromises()
+    await settle()
     expect(wrapper.text()).toContain('Welcome to FCUB CGPA Calculator')
   })
 
@@ -29,7 +29,7 @@ describe('DepartmentOnboarding', () => {
     const store = freshStore()
     wrapper = await mountView(DepartmentOnboarding)
     await store.loadData()
-    await flushPromises()
+    await settle()
     expect(store.activeDepartmentId).toBe('eee')
     expect(wrapper.text()).not.toContain('Welcome to FCUB CGPA Calculator')
   })
@@ -38,12 +38,12 @@ describe('DepartmentOnboarding', () => {
     const store = freshStore()
     wrapper = await mountView(DepartmentOnboarding)
     await store.loadData()
-    await flushPromises()
+    await settle()
 
     const law = wrapper.findAll('button').find(b => b.text().includes('Law'))!
     await law.trigger('click')
     await wrapper.findAll('button').find(b => b.text().includes('Get Started'))!.trigger('click')
-    await flushPromises()
+    await settle()
 
     expect(wrapper.text()).not.toContain('Welcome to FCUB CGPA Calculator')
     expect(store.activeDepartmentId).toBe('law')

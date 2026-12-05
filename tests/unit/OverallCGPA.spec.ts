@@ -1,7 +1,7 @@
-import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import type { VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import OverallCGPA from '@/views/OverallCGPA.vue'
-import { mountView } from './helpers/mount'
+import { mountView, settle } from './helpers/mount'
 import { freshStore, reloadedStore } from './helpers/store'
 
 let wrapper: VueWrapper | undefined
@@ -24,7 +24,7 @@ describe('OverallCGPA view', () => {
     const buttons = resetButtons(wrapper)
     expect(buttons).toHaveLength(2)
     await buttons[0].trigger('click')
-    await flushPromises()
+    await settle()
 
     expect(store.semesterGPAs).toEqual({ 2: 3.0 })
     expect((wrapper.find('#gpa-1').element as HTMLInputElement).value).toBe('')
@@ -53,7 +53,7 @@ describe('OverallCGPA view with a 0.00 semester', () => {
     const input = wrapper.find('#gpa-3')
     await input.setValue('0')
     await input.trigger('change')
-    await flushPromises()
+    await settle()
 
     expect(store.semesterGPAs).toEqual({ 3: 0 })
     expect(resetButtons(wrapper)).toHaveLength(1)
@@ -67,7 +67,7 @@ describe('OverallCGPA view with a 0.00 semester', () => {
     const input = wrapper.find('#gpa-2')
     await input.setValue('')
     await input.trigger('change')
-    await flushPromises()
+    await settle()
 
     expect(store.semesterGPAs).toEqual({})
     expect(resetButtons(wrapper)).toHaveLength(0)
@@ -104,7 +104,7 @@ describe('OverallCGPA view: Copy Summary', () => {
     try {
       const button = w.findAll('button').find(b => b.text().includes('Copy Summary'))!
       await button.trigger('click')
-      await flushPromises()
+      await settle()
     } finally {
       vi.unstubAllGlobals()
     }
@@ -163,7 +163,7 @@ describe('OverallCGPA view: Print / Save as PDF', () => {
       const button = wrapper.findAll('button').find(b => b.text().includes('Print / Save as PDF'))
       expect(button).toBeDefined()
       await button!.trigger('click')
-      await flushPromises()
+      await settle()
       expect(print).toHaveBeenCalledTimes(1)
       expect(wrapper.text()).not.toContain('PDF download')
     } finally {
@@ -197,7 +197,7 @@ describe('OverallCGPA view after a reload', () => {
     wrapper = await mountView(OverallCGPA)
     expect((wrapper.find('#gpa-1').element as HTMLInputElement).value).toBe('')
     await store.loadData()
-    await flushPromises()
+    await settle()
 
     expect((wrapper.find('#gpa-1').element as HTMLInputElement).value).toBe('3.5')
     expect((wrapper.find('#gpa-2').element as HTMLInputElement).value).toBe('0')
