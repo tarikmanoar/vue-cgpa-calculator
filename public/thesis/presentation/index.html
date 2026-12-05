@@ -317,23 +317,23 @@
   <div class="row">
     <div class="col w55">
       <table class="cmp tight">
-        <thead><tr><th>Lighthouse 12.8.2 (median)</th><th>Before fixes, mobile</th><th class="us">Fixed, mobile</th><th class="us">Fixed, desktop</th></tr></thead>
+        <thead><tr><th>Lighthouse 12.8.2 (median)</th><th>Before fixes, mobile</th><th class="us">After fixes, mobile</th><th class="us">After fixes, desktop</th></tr></thead>
         <tbody>
-          <tr><td>Performance</td><td>99</td><td class="us">98</td><td class="us">100</td></tr>
+          <tr><td>Performance</td><td>99</td><td class="us">99</td><td class="us">100</td></tr>
           <tr><td>Accessibility</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
           <tr><td>Best practices</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
           <tr><td>SEO</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
-          <tr><td>Largest Contentful Paint</td><td>1.40 s</td><td class="us">2.03 s</td><td class="us">0.71 s</td></tr>
+          <tr><td>Largest Contentful Paint</td><td>1.40 s</td><td class="us">1.42 s</td><td class="us">0.36 s</td></tr>
         </tbody>
       </table>
-      <p class="src" style="margin-top:14px">Before: deployed site, 3 runs · Fixed: production build on a local server with Vercel's rules, 5 runs</p>
+      <p class="src" style="margin-top:14px">Deployed site fcub.vercel.app · before fixes: 3 runs · after fixes: 5 runs</p>
     </div>
     <div class="col">
       <div class="stat"><div class="v">2</div><div class="l">requests to another site while every page was visited on both viewports (the author's picture on the Developer page); 380 to the app itself</div></div>
       <div class="stat" style="margin-top:20px"><div class="v">14 <small>of 14</small></div><div class="l">pages × viewports without horizontal scrolling (390 px and 1440 px)</div></div>
     </div>
   </div>
-  <aside class="notes">Lighthouse rates the fixed build 98 to 100 on a phone profile and 100 everywhere on desktop. The Largest Contentful Paint on mobile went from 1.4 to 2.0 seconds. The reason is a fix: the first-run dialog now waits until the stored settings are read, so it no longer reopens on every reload. Lighthouse always measures a first visit, so it always sees that dialog. For privacy I logged every request: apart from the app's own files, the only other site contacted was for the author's profile picture. No page scrolls sideways on a phone or a desktop.</aside>
+  <aside class="notes">Both columns were measured on the deployed site, before and after the fixes went live. Lighthouse rates the fixed version 99 to 100 on a phone profile and 100 everywhere on desktop. The first-run dialog now waits until the stored settings are read, so it no longer reopens on every reload; the Largest Contentful Paint on mobile stayed at about 1.4 seconds, so the wait costs no visible time. Lighthouse always measures a first visit, so it always sees that dialog. For privacy I logged every request: apart from the app's own files, the only other site contacted was for the author's profile picture. No page scrolls sideways on a phone or a desktop.</aside>
 </section>
 
 <!-- 18 · Defects -->
@@ -367,7 +367,7 @@
       <tr><td>3</td><td>Planning tools</td><td>Class, required GPA (3 special cases), distribution, trend tested</td><td><span class="status">Met</span></td></tr>
       <tr><td>4</td><td>Private data</td><td>No account or server; malformed files rejected without changes</td><td><span class="status">Met</span></td></tr>
       <tr><td>5</td><td>Offline and installable</td><td>Offline reloads and direct links pass; Android not tested on a device</td><td><span class="status amber">In Chromium</span></td></tr>
-      <tr><td>6</td><td>Accessible and fast</td><td>0 violations in 16 scans; mobile Lighthouse 98–100</td><td><span class="status">Met</span></td></tr>
+      <tr><td>6</td><td>Accessible and fast</td><td>0 violations in 16 scans; mobile Lighthouse 99–100</td><td><span class="status">Met</span></td></tr>
       <tr><td>7</td><td>Tested</td><td>155 unit tests and 60 end-to-end runs pass; 14 defects fixed</td><td><span class="status">Met</span></td></tr>
     </tbody>
   </table>
