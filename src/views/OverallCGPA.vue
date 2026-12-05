@@ -219,7 +219,7 @@ const updateSemesterGPA = (semester: number) => {
 // Reset a semester GPA
 const resetSemesterGPA = (semester: number) => {
   semesterInputs[semester] = null
-  delete store.semesterGPAs[semester]
+  store.removeSemesterGPA(semester)
   
   // Show toast
   toastMessage.value = `Semester ${semester} GPA reset`

@@ -163,6 +163,18 @@ export const useCGPAStore = defineStore('cgpa', () => {
     }
   }
 
+  // Remove a semester GPA from memory and from IndexedDB (so it stays gone after a reload)
+  const removeSemesterGPA = async (semester: number) => {
+    delete semesterGPAs.value[semester]
+
+    try {
+      const db = await initDB()
+      await db.delete('semesterGPAs', semester)
+    } catch (error) {
+      console.error('Failed to remove semester GPA:', error)
+    }
+  }
+
   const toggleDarkMode = () => {
     darkMode.value = !darkMode.value
     
@@ -523,6 +535,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     setSemester,
     setGrade,
     setSemesterGPA,
+    removeSemesterGPA,
     setDepartment,
     toggleDarkMode,
     loadData,
