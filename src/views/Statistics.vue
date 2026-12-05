@@ -167,7 +167,7 @@
           
           <div class="p-4 rounded-lg bg-yellow-50 dark:bg-yellow-900/20 text-center">
             <p class="text-sm opacity-75 mb-1">Lowest GPA</p>
-            <p class="text-2xl font-bold text-yellow-600">{{ gpaStats.lowest }}</p>
+            <p class="text-2xl font-bold text-yellow-700">{{ gpaStats.lowest }}</p>
           </div>
           
           <div class="p-4 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-center">
@@ -248,7 +248,7 @@
             class="p-3 rounded-lg text-center transition-all duration-200 hover:scale-105"
             :class="getGradeColorClass(String(grade))">
             <p class="text-2xl font-bold">{{ count }}</p>
-            <p class="text-sm opacity-75">{{ grade }}</p>
+            <p class="text-sm opacity-90">{{ grade }}</p>
           </div>
         </div>
       </div>

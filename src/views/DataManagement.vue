@@ -88,7 +88,7 @@
             v-if="selectedFile"
             @click="handleImport"
             :disabled="isImporting"
-            class="w-full px-6 py-3 rounded-lg bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="w-full px-6 py-3 rounded-lg bg-green-700 text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <svg v-if="!isImporting" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -179,7 +179,7 @@
         v-if="showToast" 
         class="fixed bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50 max-w-[90%] sm:max-w-md"
         :class="[
-          toastType === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'
+          toastType === 'success' ? 'bg-green-700 text-white' : 'bg-red-600 text-white'
         ]"
         role="alert"
       >
