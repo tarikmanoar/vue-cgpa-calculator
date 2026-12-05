@@ -57,11 +57,18 @@ test('export downloads a JSON backup that can be imported again', async ({ page 
   await completeOnboarding(page)
   await importFile(page, demo('cse-good.json'))
   await expect(page.getByRole('alert')).toContainText(/imported/i)
+  // Nothing has been exported yet
+  await expect(page.getByText('Last export: Never')).toBeVisible()
 
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export Data' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^fcub-cgpa-backup-\d{4}-\d{2}-\d{2}\.json$/)
+  // The export date is shown and kept after a reload
+  const today = await page.evaluate(() => new Date().toLocaleDateString())
+  await expect(page.getByText(`Last export: ${today}`)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(`Last export: ${today}`)).toBeVisible()
   const backup = testInfo.outputPath('backup.json')
   await download.saveAs(backup)
   const exported = JSON.parse(await readFile(backup, 'utf8'))

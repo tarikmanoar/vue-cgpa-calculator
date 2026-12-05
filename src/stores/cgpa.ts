@@ -51,6 +51,8 @@ export const useCGPAStore = defineStore('cgpa', () => {
   // (Starting at true made DepartmentOnboarding's watcher open the dialog on every reload,
   // before loadData() had read the saved department.)
   const isFirstRun = ref(false)
+  // ISO time of the last backup file the user downloaded (null if never)
+  const lastExport = ref<string | null>(null)
   
   // Computed: Get active department
   const activeDepartment = computed<Department>(() => {
@@ -220,6 +222,9 @@ export const useCGPAStore = defineStore('cgpa', () => {
       if (savedFirstRun?.value === false) {
         isFirstRun.value = false
       }
+
+      const savedExport = await db.get('settings', 'lastExport')
+      lastExport.value = typeof savedExport?.value === 'string' ? savedExport.value : null
       
       // Load course grades
       const savedGrades = await db.getAll('courseGrades')
@@ -298,6 +303,18 @@ export const useCGPAStore = defineStore('cgpa', () => {
       darkMode: darkMode.value
     }
     return JSON.stringify(data, null, 2)
+  }
+
+  // Remember when a backup file was downloaded, so the Data page can show it
+  const recordExport = async () => {
+    const when = new Date().toISOString()
+    lastExport.value = when
+    try {
+      const db = await initDB()
+      await db.put('settings', { key: 'lastExport', value: when })
+    } catch (error) {
+      console.error('Failed to save the export time:', error)
+    }
   }
 
   // Import data from JSON. Accepts this app's export and the "version 2" shape of
@@ -523,6 +540,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     pendingSync,
     activeDepartmentId,
     isFirstRun,
+    lastExport,
     
     // Department data
     activeDepartment,
@@ -560,6 +578,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     getSemesterTrend,
     getGPAStats,
     exportData,
+    recordExport,
     importData,
     clearAllData
   }

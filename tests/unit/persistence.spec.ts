@@ -16,6 +16,16 @@ describe('persistence across reloads', () => {
     expect(reloaded.semesterGPAs).toEqual({ 2: 3.25 })
   })
 
+  it('keeps the time of the last export, and has none before the first export', async () => {
+    const store = freshStore()
+    await store.loadData()
+    expect(store.lastExport).toBeNull()
+
+    await store.recordExport()
+    expect(store.lastExport).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect((await reloadedStore()).lastExport).toBe(store.lastExport)
+  })
+
   it('treats a database without a saved department as a first run', async () => {
     const reloaded = await reloadedStore()
     expect(reloaded.isFirstRun).toBe(true)

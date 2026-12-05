@@ -219,11 +219,11 @@ const exportInfo = computed(() => {
   return {
     courseCount,
     semesterCount,
-    lastExport: new Date().toLocaleDateString()
+    lastExport: store.lastExport ? new Date(store.lastExport).toLocaleDateString() : 'Never'
   }
 })
 
-const handleExport = () => {
+const handleExport = async () => {
   try {
     const data = store.exportData()
     const blob = new Blob([data], { type: 'application/json' })
@@ -235,6 +235,7 @@ const handleExport = () => {
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
+    await store.recordExport()
     
     showToastMessage('Data exported successfully!', 'success')
   } catch (error) {
