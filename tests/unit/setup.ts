@@ -9,6 +9,8 @@ vi.mock('idb', async () => {
 
 beforeEach(() => {
   fakeIdb.current = new FakeIDB()
+  // Absent in specs that run in the node environment (precache.spec.ts)
+  if (typeof document === 'undefined') return
   localStorage.clear()
   document.documentElement.classList.remove('dark')
 })
