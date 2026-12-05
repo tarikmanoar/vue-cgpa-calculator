@@ -1,5 +1,5 @@
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import OverallCGPA from '@/views/OverallCGPA.vue'
 import { mountView } from './helpers/mount'
 import { freshStore, reloadedStore } from './helpers/store'
@@ -94,5 +94,61 @@ describe('OverallCGPA view uses the active department total credits', () => {
     expect(wrapper.text()).toContain(`${percent}% complete`)
     expect(wrapper.text()).not.toContain('/ 162')
     expect(wrapper.find('[style*="width"]').attributes('style')).toContain(`width: ${percent}%`)
+  })
+})
+
+describe('OverallCGPA view: Copy Summary', () => {
+  async function copySummary(w: VueWrapper) {
+    const writeText = vi.fn<[string], Promise<void>>().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
+    try {
+      const button = w.findAll('button').find(b => b.text().includes('Copy Summary'))!
+      await button.trigger('click')
+      await flushPromises()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+    expect(writeText).toHaveBeenCalledTimes(1)
+    return writeText.mock.calls[0][0]
+  }
+
+  it('copies real numbers and the active department name', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 4)
+    await store.setSemesterGPA(2, 3)
+    await store.setSemesterGPA(3, 0)
+    wrapper = await mountView(OverallCGPA)
+
+    const text = await copySummary(wrapper)
+    // (4 x 20.5 + 3 x 23.5 + 0 x 21) / 65 = 2.346 -> 2.35; 65 / 162 = 40%
+    expect(text).toBe([
+      'FCUB Computer Science & Engineering Program CGPA Summary',
+      '',
+      'Overall CGPA: 2.35 (C+)',
+      'Completed Credits: 65 / 162 (40% complete)',
+      '',
+      'Semester GPAs:',
+      'Semester 1: 4.00',
+      'Semester 2: 3.00',
+      'Semester 3: 0.00',
+      'Semester 4: Not entered',
+      'Semester 5: Not entered',
+      'Semester 6: Not entered',
+      'Semester 7: Not entered',
+      'Semester 8: Not entered',
+      '',
+    ].join('\n'))
+  })
+
+  it('names the active department, not CSE', async () => {
+    const store = freshStore()
+    await store.setDepartment('public-health')
+    await store.setSemesterGPA(1, 3.5)
+    wrapper = await mountView(OverallCGPA)
+
+    const text = await copySummary(wrapper)
+    expect(text).toContain('FCUB Public Health Program CGPA Summary')
+    expect(text).toContain(`Completed Credits: ${store.getSemesterCredits(1)} / 144 (`)
+    expect(text).not.toMatch(/CSE|\[object Object\]|NaN/)
   })
 })

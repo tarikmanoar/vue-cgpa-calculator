@@ -288,14 +288,14 @@ const getGpaLabelClass = (gpa: number | null) => {
 // Copy summary to clipboard
 const copyToClipboard = () => {
   // Create summary text
-  let summary = 'FCUB CSE Program CGPA Summary\n\n'
-  summary += `Overall CGPA: ${displayCGPA} (${getGpaLabel(store.calculateCGPA)})\n`
-  summary += `Completed Credits: ${completedCredits} / 162 (${Math.round(Number(completedCredits) / 162 * 100)}% complete)\n\n`
+  let summary = `FCUB ${store.activeDepartment.name} Program CGPA Summary\n\n`
+  summary += `Overall CGPA: ${displayCGPA.value} (${getGpaLabel(store.calculateCGPA)})\n`
+  summary += `Completed Credits: ${completedCredits.value} / ${store.totalCredits} (${progressPercent.value}% complete)\n\n`
   summary += 'Semester GPAs:\n'
   
   store.semesters.forEach(sem => {
     const gpa = store.semesterGPAs[sem]
-    summary += `Semester ${sem}: ${gpa !== undefined ? gpa.toFixed(2) : 'Not entered'}\n`
+    summary += `Semester ${sem}: ${store.hasSemesterGPA(sem) ? gpa.toFixed(2) : 'Not entered'}\n`
   })
   
   // Copy to clipboard
