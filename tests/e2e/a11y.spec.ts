@@ -27,6 +27,10 @@ const ROUTES: Array<{ path: string; heading: string; prepare?: (page: Page) => P
 ]
 
 async function scan(page: Page, name: string, projectName: string) {
+  // Let enter transitions finish first (the course rows fade in one after another), or
+  // axe measures the colour of a half-transparent row
+  await page.waitForFunction(() => document.getAnimations().every(animation =>
+    animation.playState !== 'running' || animation.effect?.getComputedTiming().iterations === Infinity))
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
   const summary = results.violations.map(v => ({
     id: v.id,
