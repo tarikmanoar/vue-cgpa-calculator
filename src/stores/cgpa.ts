@@ -60,7 +60,10 @@ export const useCGPAStore = defineStore('cgpa', () => {
   const isOffline = ref(false)
   const pendingSync = ref(false)
   const activeDepartmentId = ref<DepartmentId>('cse') // Default to CSE
-  const isFirstRun = ref(true) // Track if this is first run - will be set to false after loadData if department is saved
+  // First-run flag: starts false and is set to true by loadData() when no department is saved.
+  // (Starting at true made DepartmentOnboarding's watcher open the dialog on every reload,
+  // before loadData() had read the saved department.)
+  const isFirstRun = ref(false)
   
   // Computed: Get active department
   const activeDepartment = computed<Department>(() => {
