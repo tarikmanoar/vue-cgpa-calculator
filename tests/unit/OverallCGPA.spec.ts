@@ -152,3 +152,35 @@ describe('OverallCGPA view: Copy Summary', () => {
     expect(text).not.toMatch(/CSE|\[object Object\]|NaN/)
   })
 })
+
+describe('OverallCGPA view: Print / Save as PDF', () => {
+  it('opens the browser print dialog instead of faking a download', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 3.75)
+    wrapper = await mountView(OverallCGPA)
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    try {
+      const button = wrapper.findAll('button').find(b => b.text().includes('Print / Save as PDF'))
+      expect(button).toBeDefined()
+      await button!.trigger('click')
+      await flushPromises()
+      expect(print).toHaveBeenCalledTimes(1)
+      expect(wrapper.text()).not.toContain('PDF download')
+    } finally {
+      print.mockRestore()
+    }
+  })
+
+  it('marks the action buttons and Reset buttons as screen-only', async () => {
+    const store = freshStore()
+    await store.setSemesterGPA(1, 3.75)
+    wrapper = await mountView(OverallCGPA)
+    for (const label of ['Copy Summary', 'Print / Save as PDF']) {
+      const button = wrapper.findAll('button').find(b => b.text().includes(label))!
+      expect(button.element.closest('.print\\:hidden'), label).not.toBeNull()
+    }
+    expect(resetButtons(wrapper)[0].classes()).toContain('print:hidden')
+    // The printout says which programme it is for
+    expect(wrapper.find('.print\\:block').text()).toContain('Computer Science & Engineering')
+  })
+})

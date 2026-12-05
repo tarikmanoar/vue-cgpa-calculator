@@ -4,19 +4,19 @@
     <!-- Department Onboarding Modal -->
     <DepartmentOnboarding />
     
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-blue-600 focus:text-white focus:z-50">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:p-4 focus:bg-blue-600 focus:text-white focus:z-50 print:hidden">
       Skip to main content
     </a>
     
     <!-- Offline indicator -->
-    <div v-if="store.isOffline" class="fixed top-0 left-0 right-0 bg-yellow-500 text-black py-2 px-4 text-center z-50">
+    <div v-if="store.isOffline" class="fixed top-0 left-0 right-0 bg-yellow-500 text-black py-2 px-4 text-center z-50 print:hidden">
       <p class="flex items-center justify-center gap-2">
         <span class="inline-block w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
         You're currently offline. Your changes will be saved when you reconnect.
       </p>
     </div>
     
-    <header class="shadow-md sticky top-0 z-40" :class="{ 'bg-white': !store.darkMode, 'bg-gray-800': store.darkMode }">
+    <header class="shadow-md sticky top-0 z-40 print:hidden" :class="{ 'bg-white': !store.darkMode, 'bg-gray-800': store.darkMode }">
       <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
         <div class="flex-shrink-0">
           <h1 class="text-xl font-bold">
@@ -318,7 +318,7 @@
     <main id="main-content" class="py-4 sm:py-6 px-3 sm:px-4 flex-grow">
       <div class="max-w-6xl mx-auto">
         <div 
-          class="rounded-xl shadow-lg p-4 sm:p-6 transition-all duration-200 transform hover:shadow-xl" 
+          class="rounded-xl shadow-lg p-4 sm:p-6 transition-all duration-200 transform hover:shadow-xl print:shadow-none" 
           :class="{ 'bg-white': !store.darkMode, 'bg-gray-800': store.darkMode }"
         >
           <router-view v-slot="{ Component }">
@@ -339,7 +339,7 @@
       </div>
     </main>
     
-    <footer class="py-4 sm:py-6 mt-6 sm:mt-8 text-center border-t transition-colors duration-200" :class="{ 'bg-white border-gray-200': !store.darkMode, 'bg-gray-800 border-gray-700': store.darkMode }">
+    <footer class="py-4 sm:py-6 mt-6 sm:mt-8 text-center border-t transition-colors duration-200 print:hidden" :class="{ 'bg-white border-gray-200': !store.darkMode, 'bg-gray-800 border-gray-700': store.darkMode }">
       <div class="max-w-6xl mx-auto px-4">
         <p class="text-sm opacity-75">
           © {{ new Date().getFullYear() }} FCUB CGPA Calculator | Developed with <span class="text-red-500 inline-block animate-pulse">❤️</span>
@@ -354,7 +354,7 @@
     <!-- Pending Sync Indicator -->
     <div 
       v-if="store.pendingSync" 
-      class="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2"
+      class="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 print:hidden"
     >
       <span class="inline-block w-2 h-2 bg-white rounded-full animate-ping"></span>
       <span>Syncing data...</span>

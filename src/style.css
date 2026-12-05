@@ -158,4 +158,21 @@ p, li {
     animation: none !important;
     transition: none !important;
   }
+
+  /* Dark mode would put light text on white paper: print it in dark ink */
+  .dark,
+  .dark * {
+    color: #111827 !important;
+    background-color: transparent !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+
+  html.dark {
+    color-scheme: light !important;
+  }
+
+  html.dark body {
+    background-color: white !important;
+  }
 }

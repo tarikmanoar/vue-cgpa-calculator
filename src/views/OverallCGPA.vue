@@ -5,6 +5,10 @@
       <span class="relative z-10 inline-block transform transition-transform animate-float">Overall CGPA Calculator</span>
       <span class="absolute bottom-0 left-0 w-full h-1 bg-blue-500 rounded transform scale-x-0 transition-transform duration-300 group-hover:scale-x-100"></span>
     </h2>
+    <!-- Only on paper: which programme the printout is for -->
+    <p class="hidden print:block text-center text-sm -mt-4 mb-6">
+      FCUB · {{ store.activeDepartment.name }} · {{ store.totalCredits }} credits · Printed {{ new Date().toLocaleDateString() }}
+    </p>
     
     <div class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
@@ -18,7 +22,7 @@
           enter-to-class="opacity-100 transform scale-100"
         >
           <div v-for="(sem, index) in store.semesters" :key="sem" 
-            class="border rounded-lg p-4 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1"
+            class="border rounded-lg p-4 transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 print:break-inside-avoid"
             :class="{ 'border-gray-200': !store.darkMode, 'border-gray-700': store.darkMode }"
             :style="{ transitionDelay: index * 50 + 'ms' }"
           >
@@ -55,7 +59,7 @@
                     {{ getGpaLabel(semesterInputs[sem]) }}
                   </span>
                 </div>
-                <p id="gpa-range-help" class="text-xs mt-1 opacity-75">Enter a value between 0.00 and 4.00</p>
+                <p id="gpa-range-help" class="text-xs mt-1 opacity-75 print:hidden">Enter a value between 0.00 and 4.00</p>
               </div>
               <div class="flex items-center justify-between">
                 <span class="inline-flex items-center gap-1 text-xs opacity-75 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
@@ -69,7 +73,7 @@
                 <button 
                   v-if="hasGPAInput(sem)"
                   @click="resetSemesterGPA(sem)"
-                  class="text-xs text-red-500 hover:text-red-700 focus:outline-none focus:text-red-600 transition-colors duration-200 flex items-center gap-1"
+                  class="text-xs text-red-500 hover:text-red-700 focus:outline-none focus:text-red-600 transition-colors duration-200 flex items-center gap-1 print:hidden"
                   aria-label="Reset GPA for semester"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -98,7 +102,7 @@
             <p class="text-5xl font-bold text-blue-600 mb-3 transition-all duration-500 animate-float">
               {{ displayCGPA }}
             </p>
-            <div class="absolute -top-1 -right-8">
+            <div class="absolute -top-1 -right-8 print:hidden">
               <div class="relative group">
                 <button 
                   aria-describedby="cgpa-info" 
@@ -145,7 +149,7 @@
       </div>
 
       <!-- Share or export section -->
-      <div class="mt-6 flex flex-wrap justify-center gap-4">
+      <div class="mt-6 flex flex-wrap justify-center gap-4 print:hidden">
         <button 
           @click="copyToClipboard"
           class="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-200"
@@ -157,13 +161,13 @@
         </button>
         
         <button 
-          @click="downloadPDF"
+          @click="printSummary"
           class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors duration-200"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          Download PDF
+          Print / Save as PDF
         </button>
       </div>
     </div>
@@ -171,7 +175,7 @@
     <!-- Toast notification -->
     <div 
       v-if="showToast" 
-      class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50 animate-fadeIn"
+      class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50 animate-fadeIn print:hidden"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
@@ -318,25 +322,11 @@ const copyToClipboard = () => {
     })
 }
 
-// Download PDF summary (mock implementation)
-const downloadPDF = () => {
-  // In a real implementation, we would generate a PDF here
-  // For this example, we'll just show a toast notification
-  
-  toastMessage.value = 'PDF download started'
-  showToast.value = true
-  setTimeout(() => {
-    showToast.value = false
-  }, 3000)
-  
-  // Simulate download delay
-  setTimeout(() => {
-    toastMessage.value = 'PDF downloaded successfully!'
-    showToast.value = true
-    setTimeout(() => {
-      showToast.value = false
-    }, 3000)
-  }, 2000)
+// Print the page; the browser's print dialog also offers "Save as PDF".
+// Print styles (print:hidden here and in MainLayout, @media print in style.css)
+// keep only the CGPA result and the semester list on paper.
+const printSummary = () => {
+  window.print()
 }
 </script>
 
