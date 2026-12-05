@@ -6,24 +6,12 @@ import { openDB } from 'idb'
 
 // Import department data
 import { departments, departmentList, type Department, type DepartmentId } from '@/data/departments'
+import { GRADES } from '@/data/grades'
+import { parseBackup } from '@/lib/backup'
 
 interface SemesterGPAs {
   [key: number]: number
 }
-
-// Define grade points
-const GRADES = [
-  { letter: 'A+', point: 4.00 },
-  { letter: 'A', point: 3.75 },
-  { letter: 'A-', point: 3.50 },
-  { letter: 'B+', point: 3.25 },
-  { letter: 'B', point: 3.00 },
-  { letter: 'B-', point: 2.75 },
-  { letter: 'C+', point: 2.50 },
-  { letter: 'C', point: 2.25 },
-  { letter: 'D', point: 2.00 },
-  { letter: 'F', point: 0.00 },
-]
 
 // Setup IndexedDB
 const DB_NAME = 'fcub-cgpa-calculator'
@@ -305,6 +293,7 @@ export const useCGPAStore = defineStore('cgpa', () => {
     const data = {
       version: '1.0',
       exportDate: new Date().toISOString(),
+      activeDepartmentId: activeDepartmentId.value,
       courseGrades: courseGrades.value,
       semesterGPAs: semesterGPAs.value,
       darkMode: darkMode.value
@@ -312,51 +301,65 @@ export const useCGPAStore = defineStore('cgpa', () => {
     return JSON.stringify(data, null, 2)
   }
 
-  // Import data from JSON
+  // Import data from JSON. Accepts this app's export and the "version 2" shape of
+  // demo-data/*.json (see src/lib/backup.ts); invalid files change nothing.
   const importData = async (jsonData: string) => {
+    const parsed = parseBackup(jsonData, activeDepartmentId.value)
+    if (!parsed.success) {
+      return { success: false, message: parsed.message }
+    }
+    const data = parsed.data
+
+    // Replace what is saved in one transaction: clear, then write every entry, and wait
+    // for all of it to finish (otherwise removed entries would come back after a reload)
     try {
-      const data = JSON.parse(jsonData)
-      
-      // Validate data structure
-      if (!data.version || !data.courseGrades || !data.semesterGPAs) {
-        throw new Error('Invalid data format')
-      }
-      
-      // Import course grades
-      courseGrades.value = data.courseGrades
-      
-      // Import semester GPAs
-      semesterGPAs.value = data.semesterGPAs
-      
-      // Import dark mode preference
-      if (data.darkMode !== undefined) {
-        darkMode.value = data.darkMode
-        localStorage.setItem('darkMode', JSON.stringify(darkMode.value))
-        
-        if (darkMode.value) {
-          document.documentElement.classList.add('dark')
-        } else {
-          document.documentElement.classList.remove('dark')
-        }
-      }
-      
-      // Save to IndexedDB
       const db = await initDB()
-      
-      // Save course grades
-      Object.entries(courseGrades.value).forEach(async ([code, grade]) => {
-        await db.put('courseGrades', { id: code, grade })
-      })
-      
-      // Save semester GPAs
-      Object.entries(semesterGPAs.value).forEach(async ([sem, gpa]) => {
-        await db.put('semesterGPAs', { semester: parseInt(sem), gpa })
-      })
-      
-      return { success: true, message: 'Data imported successfully' }
+      const tx = db.transaction(['courseGrades', 'semesterGPAs', 'settings'], 'readwrite')
+      const gradeStore = tx.objectStore('courseGrades')
+      const gpaStore = tx.objectStore('semesterGPAs')
+      const writes: Promise<unknown>[] = [gradeStore.clear(), gpaStore.clear()]
+      for (const [id, grade] of Object.entries(data.courseGrades)) {
+        writes.push(gradeStore.put({ id, grade }))
+      }
+      for (const [semester, gpa] of Object.entries(data.semesterGPAs)) {
+        writes.push(gpaStore.put({ semester: Number(semester), gpa }))
+      }
+      if (data.activeDepartmentId) {
+        const settings = tx.objectStore('settings')
+        writes.push(settings.put({ key: 'activeDepartment', value: data.activeDepartmentId }))
+        writes.push(settings.put({ key: 'isFirstRun', value: false }))
+      }
+      await Promise.all([...writes, tx.done])
     } catch (error) {
       console.error('Failed to import data:', error)
-      return { success: false, message: 'Failed to import data. Please check the file format.' }
+      return { success: false, message: 'Failed to save the imported data on this device.' }
+    }
+
+    // Saved: now show it
+    courseGrades.value = data.courseGrades
+    semesterGPAs.value = data.semesterGPAs
+    if (data.activeDepartmentId) {
+      activeDepartmentId.value = data.activeDepartmentId
+      isFirstRun.value = false
+    }
+
+    // Import dark mode preference
+    if (data.darkMode !== undefined) {
+      darkMode.value = data.darkMode
+      localStorage.setItem('darkMode', JSON.stringify(darkMode.value))
+
+      if (darkMode.value) {
+        document.documentElement.classList.add('dark')
+      } else {
+        document.documentElement.classList.remove('dark')
+      }
+    }
+
+    const gradeCount = Object.keys(data.courseGrades).length
+    const gpaCount = Object.keys(data.semesterGPAs).length
+    return {
+      success: true,
+      message: `Data imported successfully: ${gradeCount} course grades, ${gpaCount} semester GPAs`,
     }
   }
 
