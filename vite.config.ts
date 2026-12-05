@@ -145,7 +145,10 @@ export default defineConfig({
       },
       devOptions: {
         enabled: true,
-        type: 'module'
+        type: 'module',
+        // The dev service worker gets an empty precache list unless this is set, and
+        // createHandlerBoundToURL('index.html') in src/sw.ts then throws on startup
+        navigateFallback: 'index.html',
       }
     }),
   ],
