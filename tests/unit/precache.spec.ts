@@ -22,6 +22,8 @@ const FILES = [
   'thesis/presentation/deck.css',
   'FCUB CGPA.apk',
   'FCUB CGPA - Google Play package.zip',
+  '.well-known/assetlinks.json',
+  '.well-known/security.html',
 ]
 
 let dist: string
@@ -40,7 +42,7 @@ async function precachedUrls(options: { globPatterns?: string[]; globIgnores?: s
 }
 
 describe('service worker precache list', () => {
-  it('contains the app shell and nothing from /thesis or the downloads', async () => {
+  it('contains the app shell and nothing from /thesis, /.well-known or the downloads', async () => {
     const urls = await precachedUrls({ globPatterns: precacheGlobPatterns, globIgnores: precacheGlobIgnores })
     expect(urls).toEqual(['assets/index-abc123.css', 'assets/index-abc123.js', 'index.html'])
   })
@@ -50,5 +52,11 @@ describe('service worker precache list', () => {
     expect(urls).toEqual(expect.arrayContaining([
       'thesis/index.html', 'thesis/presentation/index.html', 'thesis/presentation/deck.js',
     ]))
+  })
+
+  it('never includes dot folders such as /.well-known, even without the ignore list', async () => {
+    const urls = await precachedUrls({ globPatterns: ['**/*'] })
+    expect(urls.filter(url => url.startsWith('.well-known/'))).toEqual([])
+    expect(urls).toContain('logo.png')
   })
 })
