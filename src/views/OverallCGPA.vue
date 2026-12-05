@@ -186,7 +186,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, reactive } from 'vue'
+import { ref, computed, reactive, watch } from 'vue'
 import { useCGPAStore } from '@/stores/cgpa'
 
 const store = useCGPAStore()
@@ -196,12 +196,14 @@ const toastMessage = ref('')
 // Create reactive object for semester inputs
 const semesterInputs = reactive<{[key: number]: number | null}>({})
 
-// Initialize semesterInputs with stored GPAs (0.00 is a real GPA, not "empty")
-onMounted(() => {
+// Show the stored GPAs in the boxes (0.00 is a real GPA, not "empty"). Watching instead of
+// copying once on mount: after a reload this view can mount before loadData() has read
+// IndexedDB, which left every box empty while the CGPA already showed the saved data.
+watch(() => store.semesterGPAs, (gpas) => {
   store.semesters.forEach(sem => {
-    semesterInputs[sem] = store.semesterGPAs[sem] ?? null
+    semesterInputs[sem] = gpas[sem] ?? null
   })
-})
+}, { immediate: true, deep: true })
 
 // Whether a semester box holds a GPA. An emptied box holds '' (v-model.number keeps
 // unparsable input as a string), so check for a number rather than truthiness.

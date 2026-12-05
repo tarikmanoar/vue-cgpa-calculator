@@ -184,3 +184,23 @@ describe('OverallCGPA view: Print / Save as PDF', () => {
     expect(wrapper.find('.print\\:block').text()).toContain('Computer Science & Engineering')
   })
 })
+
+describe('OverallCGPA view after a reload', () => {
+  it('fills the boxes when the saved GPAs finish loading after the view has mounted', async () => {
+    // Saved in an earlier session
+    const before = freshStore()
+    await before.setSemesterGPA(1, 3.5)
+    await before.setSemesterGPA(2, 0)
+
+    // Reload straight onto /overall-cgpa: the view can mount before loadData() is done
+    const store = freshStore()
+    wrapper = await mountView(OverallCGPA)
+    expect((wrapper.find('#gpa-1').element as HTMLInputElement).value).toBe('')
+    await store.loadData()
+    await flushPromises()
+
+    expect((wrapper.find('#gpa-1').element as HTMLInputElement).value).toBe('3.5')
+    expect((wrapper.find('#gpa-2').element as HTMLInputElement).value).toBe('0')
+    expect(resetButtons(wrapper)).toHaveLength(2)
+  })
+})
