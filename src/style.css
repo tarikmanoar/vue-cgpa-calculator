@@ -1,5 +1,7 @@
 /* Tailwind CSS Directives */
 @import "tailwindcss";
+/* The online thesis in public/thesis/ has its own styles; keep its class names out of the app CSS */
+@source not "../public/thesis";
 
 /* Global variables for color schemes */
 :root {
