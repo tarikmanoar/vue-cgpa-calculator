@@ -105,7 +105,9 @@
             <div class="absolute -top-1 -right-8 print:hidden">
               <div class="relative group">
                 <button 
-                  aria-describedby="cgpa-info" 
+                  type="button"
+                  aria-label="How the CGPA is calculated"
+                  aria-describedby="cgpa-info"
                   class="text-sm opacity-75 hover:opacity-100 focus:outline-none focus:opacity-100 transition-opacity duration-200"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

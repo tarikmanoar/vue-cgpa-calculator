@@ -86,8 +86,8 @@
 
         <div class="flex items-center justify-between">
           <div>
-            <p class="font-medium text-gray-900 dark:text-gray-100">Dark Mode</p>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Toggle between light and dark theme</p>
+            <p id="dark-mode-label" class="font-medium text-gray-900 dark:text-gray-100">Dark Mode</p>
+            <p id="dark-mode-description" class="text-sm text-gray-600 dark:text-gray-400">Toggle between light and dark theme</p>
           </div>
           <button
             @click="store.toggleDarkMode()"
@@ -95,6 +95,8 @@
             :class="store.darkMode ? 'bg-blue-600' : 'bg-gray-200'"
             role="switch"
             :aria-checked="store.darkMode"
+            aria-labelledby="dark-mode-label"
+            aria-describedby="dark-mode-description"
           >
             <span
               class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
