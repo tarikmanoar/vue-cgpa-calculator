@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FCUB CGPA Calculator — Thesis Presentation · Anik Hasan</title>
+<meta name="description" content="Thesis presentation: FCUB CGPA Calculator, an offline-first Progressive Web App for multi-department GPA and CGPA calculation. Anik Hasan, First Capital University of Bangladesh.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1930">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/thesis/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/thesis/presentation/deck.css">
+</head>
+<body>
+<div class="stage" id="stage"><div class="deck" id="deck">
+
+<!-- 1 · Title -->
+<section class="slide dark" data-title="Title">
+  <div class="title-grid">
+    <div>
+      <p class="kicker">B.Sc. in CSE · Project Thesis Defence</p>
+      <h1><span>FCUB</span> CGPA Calculator</h1>
+      <p class="tsub">An Offline-First Progressive Web App for Multi-Department GPA and CGPA Calculation</p>
+      <p class="tpow">Powered by Vue 3, TypeScript, IndexedDB and Workbox</p>
+      <div class="people">
+        <div><b>Supervised by</b>Md. Rashed Billah<br>Lecturer, Department of CSE</div>
+        <div><b>Co-supervised by</b>Nurunnahar Tisha<br>Lecturer, Department of CSE</div>
+      </div>
+      <div class="uni"><img src="/thesis/fcub-logo.png" alt="FCUB logo"><div><b>FIRST CAPITAL UNIVERSITY OF BANGLADESH</b>Department of CSE · Chuadanga, Bangladesh · January 2027</div></div>
+    </div>
+    <div class="portrait">
+      <div class="ph"><img src="/thesis/anik-hasan.jpeg" alt="Anik Hasan"></div>
+      <div class="nm">Anik Hasan</div>
+      <div class="id">ID 0572310005101039 · Batch 27th</div>
+    </div>
+  </div>
+  <aside class="notes">Assalamu alaikum. I am Anik Hasan, ID 0572310005101039, batch 27. My project is the FCUB CGPA Calculator: an offline-first web application that calculates the semester GPA and the CGPA for eight departments of our university and keeps every student's data on their own device. I thank my supervisor Md. Rashed Billah and my co-supervisor Nurunnahar Tisha for their guidance.</aside>
+</section>
+
+<!-- 2 · Outline -->
+<section class="slide" data-title="Outline">
+  <p class="kicker">Outline</p>
+  <h2>What I will cover</h2>
+  <div class="agenda">
+    <div>Background &amp; problem</div><div>Objectives</div><div>Literature &amp; research gap</div>
+    <div>System design</div><div>Calculation algorithms</div><div>The application</div>
+    <div>Deployment</div><div>Testing &amp; results</div><div>Conclusion &amp; demo</div>
+  </div>
+  <aside class="notes">The talk takes about fifteen minutes: the problem and what I set out to do, related work, the design and the two calculation algorithms, the application itself, how it is deployed, how it was tested and what the tests found, and a short live demo at the end.</aside>
+</section>
+
+<!-- 3 · Background -->
+<section class="slide" data-title="Background">
+  <p class="kicker">Background</p>
+  <h2>Students work out their own GPA and CGPA</h2>
+  <div class="row">
+    <div class="col w55 center">
+      <ul class="points small">
+        <li>Bangladeshi universities use the UGC <b>4.00 scale</b>: A+ = 4.00 for 80% and above, F = 0.00 below 40% [1]</li>
+        <li><b>GPA</b> = credit-weighted mean of a semester's grade points; <b>CGPA</b> = the same over all semesters</li>
+        <li>FCUB programmes need <b>120–162 credits</b> over 8 semesters, with up to 11 courses in a semester</li>
+        <li>Monitoring progress against a goal is a core part of self-regulated learning [2]</li>
+      </ul>
+    </div>
+    <div class="col center">
+      <div class="cards c2">
+        <div class="stat"><div class="v">53.4<small>%</small></div><div class="l">of Bangladesh's population used the internet in 2024 [6]</div></div>
+        <div class="stat"><div class="v">93<small>%</small></div><div class="l">of 844 surveyed university students had an Android phone for online classes [7]</div></div>
+        <div class="stat"><div class="v">50<small>%</small></div><div class="l">of those students had no computer [7]</div></div>
+        <div class="stat"><div class="v">75<small>%</small></div><div class="l">lacked a stable connection during class [7]</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">[1] University of Rajshahi, UGC grading system · [2] Zimmerman, 2002 · [6] World Bank, WDI · [7] Al-Amin et al., Heliyon, 2021 (numbers as in the thesis)</p>
+  <aside class="notes">Our results come as letter grades on the 4.00 scale recommended by the UGC. To know where they stand, students must weight every grade point by the course credits, first for each semester and then over all semesters. At FCUB that is up to 162 credits over eight semesters. Research on self-regulated learning says that monitoring progress against a goal helps students. But the tool must suit how students go online: only about half the population used the internet in 2024, and in a survey of 844 university students, 93 percent had an Android phone for online classes, half had no computer and three quarters had no stable connection.</aside>
+</section>
+
+<!-- 4 · Problem -->
+<section class="slide" data-title="Problem statement">
+  <p class="kicker">Problem</p>
+  <h2>Problem statement</h2>
+  <div class="row">
+    <div class="col w55">
+      <ul class="points small">
+        <li>A manual calculation needs credit weighting twice; a simple average or a wrong credit value gives a <b>wrong CGPA</b></li>
+        <li>Generic calculators know neither FCUB's <b>curricula and credits</b> nor its degree classes</li>
+        <li>No simple way to see the <b>GPA needed</b> for a target CGPA</li>
+        <li>Internet access is unreliable; students may not want an <b>account</b> or to upload results</li>
+        <li>The existing version had <b>no automated tests</b> and, as this work found, real defects</li>
+      </ul>
+    </div>
+    <div class="col center">
+      <p class="kicker">Research question</p>
+      <p class="quote" style="font-size:31px;margin:0">How can students of every FCUB department calculate their GPA and CGPA correctly, plan towards a target CGPA and keep their records private and available offline, with evidence that the calculations are correct?</p>
+    </div>
+  </div>
+  <aside class="notes">Five problems: the arithmetic is easy to get wrong; generic calculators make you type every course and credit again and do not classify the result; there is no easy way to see what you need in the remaining semesters; connectivity is poor and students may not want to sign up anywhere; and the existing version of this calculator had no tests at all. That leads to the research question on the right, and the last part matters: evidence that the calculations are correct.</aside>
+</section>
+
+<!-- 5 · Objectives -->
+<section class="slide" data-title="Objectives">
+  <p class="kicker">Objectives</p>
+  <h2>Seven objectives</h2>
+  <div class="cards c4">
+    <div class="card"><div class="n">01</div><h3>Exact GPA and CGPA</h3><p>Credit-weighted on the 4.00 scale, shown with unit tests</p></div>
+    <div class="card"><div class="n">02</div><h3>Eight departments</h3><p>Curricula of eight semesters each; choose and change the department</p></div>
+    <div class="card"><div class="n">03</div><h3>Planning tools</h3><p>Degree class, required GPA, grade distribution, trend</p></div>
+    <div class="card"><div class="n">04</div><h3>Private data</h3><p>On the device only; validated JSON export and import</p></div>
+    <div class="card"><div class="n">05</div><h3>Offline and installable</h3><p>Direct links work offline; desktop and Android</p></div>
+    <div class="card"><div class="n">06</div><h3>Accessible and fast</h3><p>No serious or critical axe-core violations; Lighthouse ≥ 90 on mobile</p></div>
+    <div class="card accent"><div class="n" style="color:#bfdbfe">07</div><h3>Tested</h3><p>A unit and end-to-end test suite, used to find and fix defects</p></div>
+  </div>
+  <aside class="notes">Each objective is measurable, and at the end I will come back to each one with its result. The first three are about correct and useful calculations, the next two about privacy and offline use, the sixth sets accessibility and performance targets, and the seventh is the test suite.</aside>
+</section>
+
+<!-- 6 · Literature -->
+<section class="slide" data-title="Literature and gap">
+  <p class="kicker">Literature review</p>
+  <h2>Existing approaches and the gap</h2>
+  <table class="cmp tight">
+    <thead><tr><th>Property</th><th>Paper or spreadsheet</th><th>Generic online calculator</th><th>Institutional dashboard</th><th class="us">FCUB CGPA Calculator</th></tr></thead>
+    <tbody>
+      <tr><td>FCUB courses and credits built in</td><td class="n">typed by hand</td><td class="n">typed by hand</td><td class="y">from records</td><td class="us">8 departments</td></tr>
+      <tr><td>Works without internet</td><td class="y">yes</td><td class="n">no</td><td class="n">no</td><td class="us">after first visit</td></tr>
+      <tr><td>Grades stay on the student's device</td><td class="y">yes</td><td class="p">depends on site</td><td class="n">no</td><td class="us">yes (IndexedDB)</td></tr>
+      <tr><td>No account needed</td><td class="y">yes</td><td class="p">varies</td><td class="n">no</td><td class="us">yes</td></tr>
+      <tr><td>Arithmetic done and tested</td><td class="n">no</td><td class="p">done, not shown tested</td><td class="p">by the institution</td><td class="us">automated tests</td></tr>
+      <tr><td>GPA needed for a target CGPA</td><td class="p">by hand</td><td class="p">varies</td><td class="p">varies</td><td class="us">yes</td></tr>
+    </tbody>
+  </table>
+  <p class="lead" style="font-size:21px;margin:20px 0 0">Background: grading research [8] · self-regulated learning [2] · 93 student-facing dashboards reviewed [4]; peer comparison not welcomed by all [5] · personal CGPA planning [9] · Progressive Web Apps [10] · local-first software [16]</p>
+  <aside class="notes">The literature gives the building blocks: an agreed grading scale, evidence that students benefit from seeing their own progress, a review warning that comparison with peers is not welcome to everyone, a related CGPA planning system, and Progressive Web Apps and local-first software for offline tools. The table compares the options an FCUB student actually has. None combines the university's own curricula, offline use without an account, target planning and tested arithmetic. That combination is the gap.</aside>
+</section>
+
+<!-- 7 · Solution overview -->
+<section class="slide" data-title="Solution overview">
+  <p class="kicker">Solution</p>
+  <h2>The FCUB CGPA Calculator</h2>
+  <div class="row">
+    <div class="col w35 center">
+      <ul class="points small">
+        <li><b>First run:</b> choose one of 8 departments</li>
+        <li><b>Semester GPA:</b> pick a grade per course; GPA updates at once</li>
+        <li><b>Overall CGPA:</b> eight semesters, CGPA, credits completed</li>
+        <li><b>Statistics:</b> class, required GPA, distribution, trend</li>
+        <li><b>Data and Settings:</b> export, import, clear; department, theme</li>
+      </ul>
+    </div>
+    <div class="col"><div class="fig framed"><img src="/thesis/figures/fig1-1-overview.png" alt="Semester GPA page on desktop and Statistics page on a phone"></div></div>
+  </div>
+  <p class="src">Live at <b class="accent">fcub.vercel.app</b> · installable PWA and Android package · all screenshots in this presentation show fictional sample data (demo file <code>cse-partial.json</code>)</p>
+  <aside class="notes">This is the application. On first use the student picks a department. The Semester GPA page lists that semester's courses; you pick a grade for each and the GPA appears immediately. The Overall CGPA page holds all eight semesters, and the Statistics page plans towards a target. Everything stays in the browser. The grades you will see in all screenshots are fictional sample data from the project's demo file, not a real student's results.</aside>
+</section>
+
+<!-- 8 · Architecture -->
+<section class="slide" data-title="Architecture">
+  <p class="kicker">System design</p>
+  <h2>Architecture: everything runs in the browser</h2>
+  <div class="row">
+    <div class="col w66"><div class="fig"><img src="/thesis/figures/fig3-1-architecture.svg" alt="System architecture"></div></div>
+    <div class="col center">
+      <ul class="points small" style="font-size:21px">
+        <li>Single-page application; the host only delivers <b>static files</b></li>
+        <li>One <b>Pinia store</b> holds the state and every calculation</li>
+        <li>Curricula are static <b>TypeScript modules</b></li>
+        <li>Student data in <b>IndexedDB</b>, per device and origin</li>
+        <li><b>Workbox service worker</b>: precached shell, offline navigation, network-first <code>/thesis/</code></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">There is no application server and no database server. Vue renders the pages, and one Pinia store is the single source of truth: every result is a computed value, so a change on one page appears everywhere. The curricula ship with the code; the student's grades go into IndexedDB in their own browser. The service worker keeps the application working offline.</aside>
+</section>
+
+<!-- 9 · Tools -->
+<section class="slide" data-title="Tools and technologies">
+  <p class="kicker">System design</p>
+  <h2>Tools and technologies</h2>
+  <div class="cards c3">
+    <div class="card"><h3>Application</h3><p><span class="pill">Vue 3.5</span><span class="pill">Vue Router 4.5</span><span class="pill">TypeScript 5.7</span><span class="pill">Pinia 2.3</span><span class="pill">Tailwind CSS 4.1</span></p></div>
+    <div class="card"><h3>Data and offline</h3><p><span class="pill navy">IndexedDB (idb 7.1)</span><span class="pill navy">Workbox 7.3</span><span class="pill navy">vite-plugin-pwa 1.0</span><span class="pill navy">Zod 3.24</span></p></div>
+    <div class="card"><h3>Build, test, host</h3><p><span class="pill amber">Vite 6.2</span><span class="pill amber">Vitest 1.6</span><span class="pill amber">Playwright 1.65</span><span class="pill amber">axe-core 4.10</span><span class="pill amber">Lighthouse 12.8</span><span class="pill amber">Vercel</span><span class="pill amber">PWABuilder (TWA)</span></p></div>
+  </div>
+  <div class="cards c4" style="margin-top:26px">
+    <div class="stat"><div class="v">12</div><div class="l">Vue components, 2,804 lines</div></div>
+    <div class="stat"><div class="v">19</div><div class="l">TypeScript modules, 1,931 lines</div></div>
+    <div class="stat"><div class="v">7</div><div class="l">pages, each loaded on first use</div></div>
+    <div class="stat"><div class="v">347.72 <small>KiB</small></div><div class="l">precached by the service worker (31 files)</div></div>
+  </div>
+  <aside class="notes">The stack is deliberately small. Vue with TypeScript and one Pinia store; idb for IndexedDB; Workbox for the service worker; Zod validates imported backup files and is only loaded when a file is imported. Tests use Vitest and Playwright with axe-core. The whole application is about 4,700 lines of Vue and TypeScript, and the service worker stores about 348 kilobytes for offline use.</aside>
+</section>
+
+<!-- 10 · Data -->
+<section class="slide" data-title="Curriculum and storage">
+  <p class="kicker">Data design</p>
+  <h2>Curriculum data and storage</h2>
+  <div class="row">
+    <div class="col w55"><div class="fig"><img src="/thesis/figures/fig3-6-curriculum.svg" alt="Programme credits and courses per department"></div></div>
+    <div class="col center">
+      <ul class="points small">
+        <li><b>8 departments × 8 semesters</b> = 64 semesters, <b>429 courses</b></li>
+        <li>IndexedDB stores: <code>courseGrades</code>, <code>semesterGPAs</code>, <code>settings</code></li>
+        <li>Grades keyed by course code: <b>25 codes</b> are shared (e.g. GED-111 in all eight)</li>
+        <li>In <b>11 of 64</b> semesters the course credits do not add up to the semester table (CSE semester 1: 19.5 vs 20.5)</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">The curriculum is static data: for each department the programme credits, a credit table per semester and the courses. 429 courses in total. The student's data has three small object stores. One finding: in eleven of the 64 semesters, the listed course credits do not add up to the semester total in the table. I could not confirm the official figures, so the data is unchanged and the mismatch is reported in the thesis.</aside>
+</section>
+
+<!-- 11 · Algorithm 1 -->
+<section class="slide" data-title="GPA and CGPA">
+  <p class="kicker">Core algorithm 1</p>
+  <h2>Semester GPA and CGPA</h2>
+  <div class="row">
+    <div class="col w55">
+      <div class="eq">GPA = Σ gᵢ·cᵢ / Σ cᵢ<small>grade point × credits of each graded course in the semester</small></div>
+      <div class="eq">CGPA = Σ GPAₛ·Cₛ / Σ Cₛ<small>each saved semester weighted by its credits from the department table; 0.00 counts</small></div>
+      <ul class="points small" style="margin-top:12px">
+        <li>A simple average of semester GPAs is wrong when semesters carry different credits</li>
+        <li>Class: ≥ 3.50 First with Distinction · ≥ 3.00 First · ≥ 2.50 Second · ≥ 2.00 Third</li>
+      </ul>
+    </div>
+    <div class="col center">
+      <div class="card" style="width:100%"><h3>Worked example (sample data, CSE)</h3>
+        <p>Semester 3: 10 courses, 21 credits, 73.50 grade points → <b class="accent">GPA 3.50</b></p>
+        <p style="margin-top:10px">Semesters 1–4: 285.42 points over 84 credits → <b class="accent">CGPA 3.40</b>, First Class</p>
+        <p style="margin-top:10px">84 of CSE's 162 credits completed = <b>52%</b></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">The semester GPA is the credit-weighted mean of the grade points. The CGPA weights each semester's GPA by that semester's credits. A semester with a GPA of 0.00 still counts; the original version treated 0.00 as missing, which was one of the defects. Example: semester 3 of the sample record has ten courses worth 21 credits and 73.5 grade points, so the GPA is 3.50. Over four semesters, 285.42 points over 84 credits gives a CGPA of 3.40, First Class.</aside>
+</section>
+
+<!-- 12 · Algorithm 2 -->
+<section class="slide" data-title="Required GPA">
+  <p class="kicker">Core algorithm 2</p>
+  <h2>GPA required for a target CGPA</h2>
+  <div class="row">
+    <div class="col w55"><div class="fig"><img src="/thesis/figures/fig3-5-required-gpa.svg" alt="Flowchart of the required-GPA calculation"></div></div>
+    <div class="col center">
+      <div class="eq" style="width:100%">G = (T × programme credits − P) / R<small>T target, P earned grade points, R remaining credits</small></div>
+      <ul class="points small">
+        <li>R ≤ 0 → all semesters done</li>
+        <li>G &gt; 4.00 → target not achievable</li>
+        <li>G &lt; 0 → target already secured</li>
+      </ul>
+      <div class="card" style="width:100%;margin-top:8px"><h3>Example: target 3.60</h3><p>(3.60 × 162 − 285.42) / 78 = <b class="accent">3.82</b> in the remaining 78 credits</p></div>
+    </div>
+  </div>
+  <aside class="notes">The planning tool answers: what average do I need from now on? Multiply the target by the programme credits, subtract the points already earned, and divide by the remaining credits. Three special cases: nothing remains, the target needs more than 4.00, or it is already secured. For the sample record, a target of 3.60 needs 3.82 in the remaining 78 credits.</aside>
+</section>
+
+<!-- 13 · Overall CGPA and statistics -->
+<section class="slide" data-title="Overall CGPA and statistics">
+  <p class="kicker">The application</p>
+  <h2>Overall CGPA and planning</h2>
+  <div class="row">
+    <div class="col w55"><div class="fig framed"><img src="/thesis/figures/fig4-1-overall.png" alt="Overall CGPA page with four saved semesters"></div></div>
+    <div class="col center" style="flex:0 0 300px"><div class="phone crop"><img src="/thesis/figures/shots/m-statistics.png" alt="Statistics page on a phone"></div></div>
+    <div class="col center">
+      <ul class="points small" style="font-size:21px">
+        <li>GPAs saved from a semester or <b>typed</b> (0.00–4.00)</li>
+        <li>Badge: highest grade letter the GPA reaches</li>
+        <li><b>Reset</b> removes a GPA from the device</li>
+        <li>Copy summary; <b>Print / Save as PDF</b></li>
+        <li>Statistics: target 3.60 → <b>3.82</b>; First Class; 38 grades</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">The Overall CGPA page shows all eight semesters with their credits. A student who knows a semester result but not every course grade can type the GPA directly. Each GPA has a letter badge; in the original version those letters were one grade too high, which I fixed. Reset now really removes a GPA. On the right, the Statistics page on a phone: the required GPA of 3.82 for a 3.60 target, the class, and the distribution of the 38 entered grades.</aside>
+</section>
+
+<!-- 14 · Phone -->
+<section class="slide" data-title="First run, data, offline">
+  <p class="kicker">The application</p>
+  <h2>First run, data management and offline use</h2>
+  <div class="fig"><img src="/thesis/figures/fig4-2-phone.png" alt="First-run dialog, Data page and offline notice on a phone"></div>
+  <p class="cap">On first use the department is chosen · the Data page exports a dated JSON file, imports a validated file and clears after confirmation · offline, a notice in the header says the app still works</p>
+  <aside class="notes">Three phone screens. Left, the first-run dialog with the eight departments. Middle, the Data page: export to a dated JSON file, import a file that is validated before anything changes, and clear everything after a second confirmation; it now shows the real date of the last export. Right, offline use: the notice sits in the header, so the menu stays usable, and every page and direct link is served by the service worker.</aside>
+</section>
+
+<!-- 15 · Deployment -->
+<section class="slide" data-title="Deployment">
+  <p class="kicker">Deployment</p>
+  <h2>Deployment and Android package</h2>
+  <div class="row">
+    <div class="col w60"><div class="fig"><img src="/thesis/figures/fig4-3-deployment.svg" alt="Deployment, offline behaviour and Android packaging"></div></div>
+    <div class="col center">
+      <ul class="points small" style="font-size:21px">
+        <li>Push to <code>main</code> → Vercel type-checks, builds and serves static files</li>
+        <li>Rewrite rule: every path that is not a file or <code>/thesis/</code> gets the app, so <b>direct links</b> work</li>
+        <li>Service worker: same rule <b>offline</b></li>
+        <li>Android: Trusted Web Activity <code>app.vercel.fcub.twa</code>, APK 2.64 MB + AAB; Digital Asset Links file added</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Deployment is a push to the main branch: Vercel runs the type check and the build and serves static files from its CDN. Before this work a direct link like slash statistics returned a 404 error, both on Vercel and offline; a rewrite rule and a service-worker navigation route fixed that. The Android app is a Trusted Web Activity; the file that lets Android verify the link between app and site was missing and was added.</aside>
+</section>
+
+<!-- 16 · Testing -->
+<section class="slide" data-title="Testing">
+  <p class="kicker">Evaluation</p>
+  <h2>Automated testing</h2>
+  <div class="cards c3">
+    <div class="stat"><div class="v">155</div><div class="l">unit tests in 11 files — all pass</div><div class="s">Vitest: calculations vs hand-computed values, curricula, import/export, deployment rules</div></div>
+    <div class="stat"><div class="v">60</div><div class="l">end-to-end runs (30 tests × 2 viewports) — all pass</div><div class="s">Playwright: desktop 1440 × 900 and phone 390 × 844, production build with service worker</div></div>
+    <div class="stat"><div class="v">0</div><div class="l">accessibility violations in 16 axe-core scans</div><div class="s">WCAG 2.x A and AA rules; 7 routes and the first-run dialog, on both viewports</div></div>
+  </div>
+  <div class="card" style="margin-top:26px"><h3>Run against the original version</h3><p><b>21 of 94</b> unit tests failed and 3 test files could not load; <b>44 of 58</b> end-to-end runs failed. The tests added for the last three fixes also failed before them.</p></div>
+  <aside class="notes">Before this work the project had no tests. Now there are 155 unit tests and 30 end-to-end tests that each run on a desktop and a phone viewport against the real production build, including its service worker. The accessibility scans cover every page and find no violations of any severity. When the suite was run against the original code, 21 unit tests and 44 end-to-end runs failed: those failures were real defects.</aside>
+</section>
+
+<!-- 17 · Results -->
+<section class="slide" data-title="Results in numbers">
+  <p class="kicker">Evaluation</p>
+  <h2>Performance, privacy and layout</h2>
+  <div class="row">
+    <div class="col w55">
+      <table class="cmp tight">
+        <thead><tr><th>Lighthouse 12.8.2 (median)</th><th>Before fixes, mobile</th><th class="us">Fixed, mobile</th><th class="us">Fixed, desktop</th></tr></thead>
+        <tbody>
+          <tr><td>Performance</td><td>99</td><td class="us">98</td><td class="us">100</td></tr>
+          <tr><td>Accessibility</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
+          <tr><td>Best practices</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
+          <tr><td>SEO</td><td>100</td><td class="us">100</td><td class="us">100</td></tr>
+          <tr><td>Largest Contentful Paint</td><td>1.40 s</td><td class="us">2.03 s</td><td class="us">0.71 s</td></tr>
+        </tbody>
+      </table>
+      <p class="src" style="margin-top:14px">Before: deployed site, 3 runs · Fixed: production build on a local server with Vercel's rules, 5 runs</p>
+    </div>
+    <div class="col">
+      <div class="stat"><div class="v">2</div><div class="l">requests to another site while every page was visited on both viewports (the author's picture on the Developer page); 380 to the app itself</div></div>
+      <div class="stat" style="margin-top:20px"><div class="v">14 <small>of 14</small></div><div class="l">pages × viewports without horizontal scrolling (390 px and 1440 px)</div></div>
+    </div>
+  </div>
+  <aside class="notes">Lighthouse rates the fixed build 98 to 100 on a phone profile and 100 everywhere on desktop. The Largest Contentful Paint on mobile went from 1.4 to 2.0 seconds. The reason is a fix: the first-run dialog now waits until the stored settings are read, so it no longer reopens on every reload. Lighthouse always measures a first visit, so it always sees that dialog. For privacy I logged every request: apart from the app's own files, the only other site contacted was for the author's profile picture. No page scrolls sideways on a phone or a desktop.</aside>
+</section>
+
+<!-- 18 · Defects -->
+<section class="slide" data-title="Defects and lessons">
+  <p class="kicker">Evaluation</p>
+  <h2>14 defects found and fixed</h2>
+  <div class="cards c4">
+    <div class="stat"><div class="v">8</div><div class="l">by reading the code</div></div>
+    <div class="stat"><div class="v">2</div><div class="l">while writing tests</div></div>
+    <div class="stat"><div class="v">1</div><div class="l">by accessibility scans</div></div>
+    <div class="stat"><div class="v">3</div><div class="l">by reviewing screenshots</div></div>
+  </div>
+  <div class="cards c3" style="margin-top:22px">
+    <div class="card"><h3>Calculation</h3><p>A GPA of 0.00 treated as missing; CSE's 162 credits used for every department; badge letters one grade too high</p></div>
+    <div class="card"><h3>Data</h3><p>Reset returned after a reload; imports kept old records; "Last export" always showed today</p></div>
+    <div class="card"><h3>Deployment and offline</h3><p>Direct links returned 404; no Digital Asset Links file; offline notice covered the menu</p></div>
+  </div>
+  <p class="quote" style="margin-top:26px;font-size:27px">Lesson: the defects appeared only after a reload, for 0.00, outside CSE, on the deployed server or offline — conditions that casual use rarely reaches.</p>
+  <aside class="notes">Fourteen defects were fixed, each in its own commit with a test. Eight were found by reading the code, two while writing tests, one group by the accessibility scans and three when I looked at the screenshots for this report. The lesson is in the conditions: a reload, the value zero, a department other than CSE, the real server, or being offline. Manual use rarely reaches them; a test reaches them every time.</aside>
+</section>
+
+<!-- 19 · Objectives vs results -->
+<section class="slide" data-title="Objectives and results">
+  <p class="kicker">Discussion</p>
+  <h2>Objectives and results</h2>
+  <table class="cmp left tight" style="font-size:19px">
+    <thead><tr><th style="width:5%">#</th><th style="width:30%">Objective</th><th>Result</th><th style="width:15%">Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Exact GPA and CGPA</td><td>29 calculation tests against hand-computed values pass</td><td><span class="status">Met</span></td></tr>
+      <tr><td>2</td><td>Eight departments</td><td>8 departments, 429 courses; 11 semesters with inconsistent credits</td><td><span class="status amber">With reservation</span></td></tr>
+      <tr><td>3</td><td>Planning tools</td><td>Class, required GPA (3 special cases), distribution, trend tested</td><td><span class="status">Met</span></td></tr>
+      <tr><td>4</td><td>Private data</td><td>No account or server; malformed files rejected without changes</td><td><span class="status">Met</span></td></tr>
+      <tr><td>5</td><td>Offline and installable</td><td>Offline reloads and direct links pass; Android not tested on a device</td><td><span class="status amber">In Chromium</span></td></tr>
+      <tr><td>6</td><td>Accessible and fast</td><td>0 violations in 16 scans; mobile Lighthouse 98–100</td><td><span class="status">Met</span></td></tr>
+      <tr><td>7</td><td>Tested</td><td>155 unit tests and 60 end-to-end runs pass; 14 defects fixed</td><td><span class="status">Met</span></td></tr>
+    </tbody>
+  </table>
+  <aside class="notes">Back to the seven objectives. Five were met in full. Objective two has a reservation, because the curricula could not be checked against official catalogues and eleven semesters are inconsistent. Objective five was verified in Chromium only, because I did not test the Android package on a real phone.</aside>
+</section>
+
+<!-- 20 · Limitations & future -->
+<section class="slide" data-title="Limitations and future work">
+  <p class="kicker">Discussion</p>
+  <h2>Limitations and future work</h2>
+  <div class="row">
+    <div class="col">
+      <h3 style="font-size:30px;color:var(--amber);margin:0 0 18px">Limitations</h3>
+      <ul class="points small">
+        <li>Curricula not checked against official catalogues; 11 semesters inconsistent</li>
+        <li>Data stored by course code and semester, not per department</li>
+        <li>No retakes or transferred credits; data in one browser unless exported</li>
+        <li>Minor open issues, e.g. the Developer page contact form sends nothing</li>
+        <li>No study with students; Chromium only; Android not tested on a device</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3 style="font-size:30px;color:var(--accent);margin:0 0 18px">Future work</h3>
+      <ul class="points small">
+        <li>Confirm the curricula with the departments; consistency check in the tests</li>
+        <li>Store data per department; model retakes</li>
+        <li>Tests in Firefox and WebKit</li>
+        <li>A notice that results are unofficial; a Bengali interface</li>
+        <li>Usability study with FCUB students; Android app on Google Play</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">The main limitation is the data: the curricula must be confirmed by the departments. Data is not separated by department, retakes are not modelled, and a few minor issues remain open, such as the contact form on the Developer page. I also did not run a study with students. The next steps follow directly from these points.</aside>
+</section>
+
+<!-- 21 · Conclusion -->
+<section class="slide" data-title="Contributions and conclusion">
+  <p class="kicker">Conclusion</p>
+  <h2>Contributions</h2>
+  <div class="cards c3">
+    <div class="card"><div class="n">01</div><h3>For students</h3><p>Eight departments' curricula in one offline application with GPA, CGPA, class, required GPA and statistics</p></div>
+    <div class="card"><div class="n">02</div><h3>For privacy</h3><p>No server and no account: all data on the device, a validated backup format, PWA and Android package</p></div>
+    <div class="card"><div class="n">03</div><h3>For quality</h3><p>The project's first test suite and a documented list of defects, each fixed with a guarding test</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px;font-size:25px">The research question is answered for the stored curricula: correct, private and offline, with tests as evidence. The curricula still need confirmation by the departments.</p>
+  <aside class="notes">To conclude: for students, one offline tool for eight departments; for privacy, a design without a server or account; and for quality, a test suite that found and now guards against fourteen real defects. The answer to the research question holds for the curricula as stored; the departments should confirm them.</aside>
+</section>
+
+<!-- 22 · Live demo -->
+<section class="slide dark" data-title="Live demo">
+  <p class="kicker">Live demo</p>
+  <h2>Try it now</h2>
+  <div class="row" style="align-items:center">
+    <div class="col center" style="flex:0 0 300px"><div class="qr"><img src="/thesis/presentation/qr-site.svg" alt="QR code to fcub.vercel.app"></div><p class="muted" style="margin-top:14px;font-size:19px">Scan to open the app</p></div>
+    <div class="col links" style="padding-left:40px">
+      <a href="/" target="_blank" rel="noopener">fcub.vercel.app<span>Choose a department, enter grades</span></a>
+      <a href="/overall-cgpa" target="_blank" rel="noopener">/overall-cgpa<span>Eight semesters and the CGPA</span></a>
+      <a href="/statistics" target="_blank" rel="noopener">/statistics<span>Required GPA, class, distribution</span></a>
+      <a href="/thesis/" target="_blank" rel="noopener">/thesis<span>This thesis, online and as PDF</span></a>
+    </div>
+    <div class="col center" style="flex:0 0 300px"><div class="phone crop" style="height:560px;width:280px"><img src="/thesis/figures/shots/m-semester.png" alt="Semester GPA page on a phone"></div></div>
+  </div>
+  <aside class="notes">Demo order: open the app and choose CSE; on the Data page import the sample file; on Semester GPA pick a few grades and save; show the Overall CGPA page; on Statistics enter a target of 3.60; then switch off the network and reload to show offline use. If the venue network fails, slides 13 and 14 show the same screens.</aside>
+</section>
+
+<!-- 23 · Questions -->
+<section class="slide dark" data-title="Questions">
+  <div class="row center" style="flex-direction:column;text-align:center">
+    <p class="kicker">Thank you</p>
+    <h1 style="font-size:96px;margin:10px 0 18px">Questions?</h1>
+    <p class="lead" style="margin:0 auto 34px;text-align:center">Anik Hasan · ID 0572310005101039 · Batch 27th<br>Department of CSE, First Capital University of Bangladesh</p>
+    <div class="thanks-row" style="display:flex;gap:28px;align-items:center;justify-content:center">
+      <img src="/thesis/anik-hasan.jpeg" alt="Anik Hasan" style="width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 16%;border:3px solid rgba(147,197,253,.5)">
+      <div class="qr" style="width:150px;height:150px;padding:8px"><img src="/thesis/presentation/qr-thesis.svg" alt="QR code to the online thesis"></div>
+      <img src="/thesis/fcub-logo.png" alt="FCUB logo" style="width:96px">
+    </div>
+    <p class="muted" style="margin-top:18px;font-size:19px">Thesis online: fcub.vercel.app/thesis</p>
+  </div>
+  <aside class="notes">Thank you for listening. I am happy to take your questions.</aside>
+</section>
+
+</div></div>
+
+<div class="progress" id="progress"></div>
+<div class="controls" id="controls" role="toolbar" aria-label="Presentation controls">
+  <button type="button" data-act="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <span class="count" id="count">1 / 23</span>
+  <button type="button" data-act="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg></button>
+  <button type="button" data-act="overview" aria-label="All slides (O)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+  <button type="button" data-act="notes" aria-label="Speaker notes (N)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg></button>
+  <button type="button" data-act="presenter" aria-label="Presenter view (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="9" rx="1"/><rect x="15" y="9" width="7" height="6" rx="1"/><path d="M8 13v4M5 21h7"/></svg></button>
+  <button type="button" data-act="fullscreen" aria-label="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button type="button" data-act="help" aria-label="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg></button>
+</div>
+<div class="notes-panel" id="notes" aria-live="polite"></div>
+<div class="overlay overview" id="overview"><div class="grid" id="grid"></div></div>
+<div class="help" id="help"><div>
+  <p><kbd>→</kbd><kbd>Space</kbd> next slide &nbsp; <kbd>←</kbd> previous</p>
+  <p><kbd>Home</kbd><kbd>End</kbd> first / last &nbsp; <kbd>1</kbd>…<kbd>Enter</kbd> go to slide</p>
+  <p><kbd>F</kbd> full screen &nbsp; <kbd>O</kbd> all slides &nbsp; <kbd>N</kbd> speaker notes</p>
+  <p><kbd>P</kbd> presenter view (second screen) &nbsp; <kbd>B</kbd> black screen</p>
+  <p><kbd>Esc</kbd> close &nbsp; Print (Ctrl+P) exports one slide per page</p>
+</div></div>
+<div class="blackout" id="blackout"></div>
+<script src="/thesis/presentation/deck.js"></script>
+</body>
+</html>
