@@ -74,3 +74,25 @@ describe('OverallCGPA view with a 0.00 semester', () => {
     expect((await reloadedStore()).semesterGPAs).toEqual({})
   })
 })
+
+describe('OverallCGPA view uses the active department total credits', () => {
+  it.each([
+    ['eee', 160],
+    ['business', 126],
+    ['english', 120],
+  ] as const)('%s: progress is measured against %i credits', async (dept, total) => {
+    const store = freshStore()
+    await store.setDepartment(dept)
+    expect(store.totalCredits).toBe(total)
+    await store.setSemesterGPA(1, 3)
+    await store.setSemesterGPA(2, 3)
+    const done = store.getSemesterCredits(1) + store.getSemesterCredits(2)
+    wrapper = await mountView(OverallCGPA)
+
+    const percent = Math.round(done / total * 100)
+    expect(wrapper.text()).toContain(`${done} / ${total} Total Program Credits`)
+    expect(wrapper.text()).toContain(`${percent}% complete`)
+    expect(wrapper.text()).not.toContain('/ 162')
+    expect(wrapper.find('[style*="width"]').attributes('style')).toContain(`width: ${percent}%`)
+  })
+})

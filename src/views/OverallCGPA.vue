@@ -128,15 +128,15 @@
           
           <div class="max-w-md mx-auto">
             <p class="text-sm mb-2">
-              <span class="font-medium">{{ completedCredits }}</span> / 162 Total Program Credits 
-              (<span class="font-medium">{{ Math.round(completedCredits / 162 * 100) }}%</span> complete)
+              <span class="font-medium">{{ completedCredits }}</span> / {{ store.totalCredits }} Total Program Credits 
+              (<span class="font-medium">{{ progressPercent }}%</span> complete)
             </p>
 
             <!-- Progress bar -->
             <div class="relative h-3 bg-gray-300 dark:bg-gray-600 rounded-full overflow-hidden">
               <div 
                 class="h-full bg-blue-600 rounded-full transition-all duration-1000 ease-out"
-                :style="{ width: `${Math.round(completedCredits / 162 * 100)}%` }"
+                :style="{ width: `${progressPercent}%` }"
               ></div>
               <div class="absolute top-0 left-0 h-full w-full opacity-30 bg-gradient-to-r from-transparent via-white to-transparent animate-shimmer"></div>
             </div>
@@ -249,6 +249,11 @@ const completedCredits = computed(() => {
     }
   })
   return total
+})
+
+// Share of the active department's total program credits that is completed
+const progressPercent = computed(() => {
+  return Math.round(completedCredits.value / store.totalCredits * 100)
 })
 
 // Format CGPA for display

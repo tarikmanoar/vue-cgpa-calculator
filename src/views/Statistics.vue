@@ -69,7 +69,7 @@
               
               <div v-if="requiredGPAResult.achievable && requiredGPAResult.requiredGPA > 0" class="space-y-2 text-sm">
                 <p>Required GPA: <span class="font-bold text-lg">{{ requiredGPAResult.requiredGPA }}</span></p>
-                <p>Completed Credits: {{ requiredGPAResult.completedCredits }} / 162</p>
+                <p>Completed Credits: {{ requiredGPAResult.completedCredits }} / {{ store.totalCredits }}</p>
                 <p>Remaining Credits: {{ requiredGPAResult.remainingCredits }}</p>
               </div>
               
