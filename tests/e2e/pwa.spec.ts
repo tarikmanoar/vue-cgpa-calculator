@@ -1,7 +1,7 @@
 import { mkdir, rm, rmdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { cgpaValue, completeOnboarding, seedDatabase, waitForServiceWorker } from './helpers'
+import { cgpaValue, completeOnboarding, navigateTo, seedDatabase, waitForServiceWorker } from './helpers'
 
 test('deep link to /statistics loads and survives a reload', async ({ page }) => {
   await completeOnboarding(page)
@@ -35,6 +35,23 @@ test('the app reloads offline on the home page and on deep links once the servic
 
   await page.reload()
   await expect(cgpaValue(page)).toHaveText('3.23')
+})
+
+test('the offline notice does not cover the navigation', async ({ page, context }) => {
+  await completeOnboarding(page)
+  // Pages are loaded on demand: they are available offline once the service worker has cached them
+  await waitForServiceWorker(page)
+  await context.setOffline(true)
+  await expect(page.getByText(/offline/)).toBeVisible()
+
+  // A click fails if another element (such as a fixed notice) is on top of the target
+  await navigateTo(page, 'Statistics')
+  await expect(page.getByRole('heading', { name: 'GPA Statistics & Tools' })).toBeVisible()
+
+  // The notice is announced, and says what actually happens: data is saved on the device
+  const notice = page.getByRole('status').filter({ hasText: "You're offline" })
+  await expect(notice).toContainText('your data stays saved on this device')
+  await context.setOffline(false)
 })
 
 test('/.well-known/assetlinks.json is served as JSON, also once the service worker is active', async ({ page }) => {

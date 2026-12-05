@@ -8,15 +8,14 @@
       Skip to main content
     </a>
     
-    <!-- Offline indicator -->
-    <div v-if="store.isOffline" class="fixed top-0 left-0 right-0 bg-yellow-500 text-black py-2 px-4 text-center z-50 print:hidden">
-      <p class="flex items-center justify-center gap-2">
-        <span class="inline-block w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
-        You're currently offline. Your changes will be saved when you reconnect.
-      </p>
-    </div>
-    
     <header class="shadow-md sticky top-0 z-40 print:hidden" :class="{ 'bg-white': !store.darkMode, 'bg-gray-800': store.darkMode }">
+      <!-- Offline indicator: part of the sticky header, so it sits above the navigation instead of covering it -->
+      <div v-if="store.isOffline" role="status" class="bg-yellow-500 text-black py-2 px-4 text-center">
+        <p class="flex items-center justify-center gap-2">
+          <span aria-hidden="true" class="inline-block w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
+          You're offline. The app still works, and your data stays saved on this device.
+        </p>
+      </div>
       <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
         <div class="flex-shrink-0">
           <h1 class="text-xl font-bold">
