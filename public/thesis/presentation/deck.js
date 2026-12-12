@@ -37,7 +37,7 @@
     ["ul.points > li, table.cmp tr", "left"],
     [".cards > *, .stat, .agenda > div, .people > div, .formula, .eq, .qr, .pill, .thanks-row > *", "pop"],
     [".portrait .ph", "zoom"], [".fig", "fig"],
-    [".tsub, .tpow, .lead, .quote, .src, .cap, .muted, .col > h3, pre.algo, .phone, .links a, .uni, .portrait .nm, .portrait .id", "rise"],
+    [".tsub, .lead, .quote, .src, .cap, .muted, .col > h3, pre.algo, .phone, .links a, .uni, .portrait .nm, .portrait .id", "rise"],
   ];
   const BUILD_ALL = BUILD.map(([sel]) => sel).join(", ");
   slides.forEach((s) => {

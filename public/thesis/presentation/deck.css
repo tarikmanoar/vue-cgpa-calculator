@@ -158,8 +158,7 @@ table.cmp td.us, table.cmp th.us { background: var(--sky-bg); font-weight: 700; 
 .title-grid { display: grid; grid-template-columns: 1fr 360px; gap: 64px; flex: 1; align-items: center; }
 .title-grid h1 { font-size: 82px; line-height: 1; letter-spacing: -.03em; margin-bottom: 18px; }
 .title-grid h1 span { color: var(--sky); }
-.title-grid .tsub { font-size: 34px; line-height: 1.28; font-weight: 600; color: #e7eefb; margin-bottom: 14px; }
-.title-grid .tpow { font-size: 21px; color: #9fb0cb; margin-bottom: 40px; }
+.title-grid .tsub { font-size: 34px; line-height: 1.28; font-weight: 600; color: #e7eefb; margin-bottom: 44px; }
 .people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 900px; }
 .people div { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; padding: 16px 20px; font-size: 20px; line-height: 1.45; color: #d4deef; }
 .people b { display: block; font-size: 15px; letter-spacing: .1em; text-transform: uppercase; color: var(--sky); margin-bottom: 4px; }
