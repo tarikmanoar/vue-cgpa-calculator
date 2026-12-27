@@ -1,6 +1,8 @@
 /* Tailwind CSS Directives */
 @import "tailwindcss";
-/* The online thesis in public/thesis/ has its own styles; keep its class names out of the app CSS */
+/* The thesis site (thesis/, not deployed; public/thesis/ when deployed) has its own styles;
+   keep its class names out of the app CSS */
+@source not "../thesis";
 @source not "../public/thesis";
 
 /* Global variables for color schemes */

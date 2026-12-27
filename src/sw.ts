@@ -31,7 +31,8 @@ precacheAndRoute(self.__WB_MANIFEST)
 // network first and kept in its own cache, so an opened deck survives a Wi-Fi drop.
 // Registered before the generic image/JS/CSS routes below so it handles all /thesis/
 // files. cleanupOutdatedCaches() only deletes caches whose name contains "-precache-",
-// so this cache is kept across service worker updates.
+// so this cache is kept across service worker updates. Not deployed at the moment (the
+// files are kept in thesis/ at the repo root, outside public/), so /thesis answers 404.
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && (url.pathname === '/thesis' || url.pathname.startsWith('/thesis/')),
   new NetworkFirst({

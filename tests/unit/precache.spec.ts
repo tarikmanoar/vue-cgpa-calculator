@@ -8,7 +8,7 @@ import { getManifest } from 'workbox-build'
 import { precacheGlobIgnores, precacheGlobPatterns } from '../../precache.config'
 
 // A dist/ folder with the kinds of files the real build produces, plus the thesis
-// site the lead adds under public/thesis/ and the downloads in public/
+// site (from public/thesis/ when it is deployed) and the downloads in public/
 const FILES = [
   'index.html',
   'assets/index-abc123.js',

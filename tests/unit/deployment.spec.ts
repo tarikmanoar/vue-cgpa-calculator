@@ -28,7 +28,7 @@ describe('vercel.json SPA rewrite', () => {
   })
 
   it.each([
-    // Thesis site, served from public/thesis
+    // Thesis site: public/thesis when deployed (kept outside public/ at the moment, so 404)
     '/thesis', '/thesis/', '/thesis/index.html', '/thesis/presentation/', '/thesis/presentation/slides.js',
     '/thesis/thesis.pdf',
     // Files: built assets, PWA files, downloads and Android asset links
