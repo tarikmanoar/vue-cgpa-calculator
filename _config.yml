@@ -1,0 +1,4 @@
+# GitHub Pages (branch build of main) publishes the repository as it is.
+# Keep the thesis site (thesis/, not deployed) off it; it stays in the repository.
+exclude:
+  - thesis/
